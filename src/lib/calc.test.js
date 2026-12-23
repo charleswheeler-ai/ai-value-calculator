@@ -1,0 +1,212 @@
+import { describe, expect, test } from 'vitest'
+import {
+  DEFAULT_SCENARIOS,
+  WORKING_WEEKS,
+  adoption,
+  applyScenario,
+  benefit,
+  hoursSaved,
+  labourSaving,
+  net,
+  paybackMonths,
+  runningCost,
+  summarise,
+  summarisePortfolio,
+  threeYearRoi,
+} from './calc.js'
+
+// The main example. The sums in the comments can be typed straight into Excel.
+const example = {
+  people: 50,
+  hoursSavedPerWeek: 3,
+  targetAdoption: 0.8,
+  year1Ramp: 0.5,
+  loadedHourlyCost: 60,
+  qualityBenefitPerYear: 20000,
+  licencePerUserPerMonth: 30,
+  otherRunningCostPerYear: 5000,
+  implementationCost: 40000,
+}
+
+// A smaller, slower use case, for testing the portfolio
+const second = {
+  people: 20,
+  hoursSavedPerWeek: 2,
+  targetAdoption: 0.5,
+  year1Ramp: 0.5,
+  loadedHourlyCost: 50,
+  qualityBenefitPerYear: 10000,
+  licencePerUserPerMonth: 20,
+  otherRunningCostPerYear: 2000,
+  implementationCost: 100000,
+}
+
+const { worst, base, best } = DEFAULT_SCENARIOS
+
+describe('fixed values from CLAUDE.md', () => {
+  test('working weeks and scenario multipliers', () => {
+    expect(WORKING_WEEKS).toBe(46)
+    expect(worst).toEqual({ hours: 0.7, adoption: 0.8, costs: 1.2 })
+    expect(base).toEqual({ hours: 1, adoption: 1, costs: 1 })
+    expect(best).toEqual({ hours: 1.2, adoption: 1.1, costs: 0.9 })
+  })
+})
+
+describe('one use case, year by year', () => {
+  test('adoption: 80% x 50% = 40% in Year 1, then 80%', () => {
+    expect(adoption(example, 1)).toBeCloseTo(0.4)
+    expect(adoption(example, 2)).toBeCloseTo(0.8)
+    expect(adoption(example, 3)).toBeCloseTo(0.8)
+  })
+
+  test('hoursSaved: 50 x 3 x 46 x adoption', () => {
+    expect(hoursSaved(example, 1)).toBeCloseTo(2760)
+    expect(hoursSaved(example, 2)).toBeCloseTo(5520)
+    expect(hoursSaved(example, 3)).toBeCloseTo(5520)
+  })
+
+  test('labourSaving: hours x $60', () => {
+    expect(labourSaving(example, 1)).toBeCloseTo(165600)
+    expect(labourSaving(example, 2)).toBeCloseTo(331200)
+    expect(labourSaving(example, 3)).toBeCloseTo(331200)
+  })
+
+  test('benefit: labour saving + quality ($10,000 in Year 1, then $20,000)', () => {
+    expect(benefit(example, 1)).toBeCloseTo(175600)
+    expect(benefit(example, 2)).toBeCloseTo(351200)
+    expect(benefit(example, 3)).toBeCloseTo(351200)
+  })
+
+  test('benefit is 0 when target adoption is 0', () => {
+    expect(benefit({ ...example, targetAdoption: 0 }, 1)).toBe(0)
+  })
+
+  test('runningCost: 50 x $30 x 12 + $5,000 = $23,000', () => {
+    expect(runningCost(example)).toBeCloseTo(23000)
+  })
+
+  test('net: minus implementation in Year 0, then benefit - running cost', () => {
+    expect(net(example, 0)).toBe(-40000)
+    expect(net(example, 1)).toBeCloseTo(152600)
+    expect(net(example, 2)).toBeCloseTo(328200)
+    expect(net(example, 3)).toBeCloseTo(328200)
+  })
+})
+
+describe('applyScenario', () => {
+  test('worst: hours x0.7, adoption x0.8, costs x1.2', () => {
+    const result = applyScenario(example, worst)
+    expect(result.hoursSavedPerWeek).toBeCloseTo(2.1)
+    expect(result.targetAdoption).toBeCloseTo(0.64)
+    expect(result.qualityBenefitPerYear).toBeCloseTo(16000)
+    expect(result.licencePerUserPerMonth).toBeCloseTo(36)
+    expect(result.otherRunningCostPerYear).toBeCloseTo(6000)
+    expect(result.implementationCost).toBeCloseTo(48000)
+  })
+
+  test('leaves everything else, and the original, unchanged', () => {
+    const original = { ...example }
+    const result = applyScenario(example, worst)
+    expect(result.people).toBe(50)
+    expect(result.year1Ramp).toBe(0.5)
+    expect(result.loadedHourlyCost).toBe(60)
+    expect(example).toEqual(original)
+  })
+
+  test('adoption is capped at 100%, and quality follows the capped figure', () => {
+    // 95% x 1.1 = 104.5%, capped to 100%. Quality = 19,000 x 100% / 95% = 20,000
+    const result = applyScenario(
+      { ...example, targetAdoption: 0.95, qualityBenefitPerYear: 19000 },
+      best,
+    )
+    expect(result.targetAdoption).toBe(1)
+    expect(result.qualityBenefitPerYear).toBeCloseTo(20000)
+  })
+
+  test('copes with a target adoption of 0', () => {
+    expect(applyScenario({ ...example, targetAdoption: 0 }, best).qualityBenefitPerYear).toBe(0)
+  })
+})
+
+describe('threeYearRoi', () => {
+  test('(878,000 - 109,000) / 109,000 = 705.5%', () => {
+    expect(threeYearRoi(878000, 109000)).toBeCloseTo(7.055, 3)
+  })
+
+  test('is null when there are no costs', () => {
+    expect(threeYearRoi(1000, 0)).toBeNull()
+  })
+})
+
+describe('paybackMonths', () => {
+  // Year 1 net of 152,600 / 12 = 12,716.67 a month
+  const nets = [152600, 328200, 328200]
+
+  test('40,000 / 12,716.67 = 3.1, so month 4', () => {
+    expect(paybackMonths(40000, nets)).toBe(4)
+  })
+
+  test('landing exactly on zero counts: 3 months x 12,716.67 = 38,150', () => {
+    expect(paybackMonths(38150, nets)).toBe(3)
+    expect(paybackMonths(38151, nets)).toBe(4)
+  })
+
+  test('month 36 still counts, but one dollar more is never (null)', () => {
+    // 152,600 + 328,200 + 328,200 = 809,000
+    expect(paybackMonths(809000, nets)).toBe(36)
+    expect(paybackMonths(809001, nets)).toBeNull()
+  })
+})
+
+describe('summarise (3-year results for the example)', () => {
+  test('base', () => {
+    const result = summarise(example)
+    expect(result.implementationCost).toBeCloseTo(40000)
+    ;[175600, 351200, 351200].forEach((n, i) => expect(result.benefits[i]).toBeCloseTo(n))
+    ;[23000, 23000, 23000].forEach((n, i) => expect(result.runningCosts[i]).toBeCloseTo(n))
+    ;[-40000, 152600, 328200, 328200].forEach((n, i) => expect(result.nets[i]).toBeCloseTo(n))
+    expect(result.totalBenefits).toBeCloseTo(878000)
+    expect(result.totalCosts).toBeCloseTo(109000)
+    expect(result.netValue).toBeCloseTo(769000)
+    expect(result.roi).toBeCloseTo(7.055, 3)
+    expect(result.paybackMonths).toBe(4)
+  })
+
+  test('worst', () => {
+    const result = summarise(example, worst)
+    expect(result.totalBenefits).toBeCloseTo(503680)
+    expect(result.totalCosts).toBeCloseTo(130800)
+    expect(result.netValue).toBeCloseTo(372880)
+    expect(result.roi).toBeCloseTo(2.851, 3)
+    expect(result.paybackMonths).toBe(8)
+  })
+
+  test('best', () => {
+    const result = summarise(example, best)
+    expect(result.totalBenefits).toBeCloseTo(1147960)
+    expect(result.totalCosts).toBeCloseTo(98100)
+    expect(result.netValue).toBeCloseTo(1049860)
+    expect(result.roi).toBeCloseTo(10.702, 3)
+    expect(result.paybackMonths).toBe(3)
+  })
+
+  test('never pays back when implementation costs $1,000,000', () => {
+    expect(summarise({ ...example, implementationCost: 1000000 }).paybackMonths).toBeNull()
+  })
+})
+
+describe('summarisePortfolio', () => {
+  test('the second use case alone pays back in month 32', () => {
+    expect(summarise(second).paybackMonths).toBe(32)
+  })
+
+  test('adds up both use cases, then recalculates ROI and payback', () => {
+    const result = summarisePortfolio([example, second])
+    expect(result.implementationCost).toBeCloseTo(140000)
+    expect(result.totalBenefits).toBeCloseTo(1018000) // 878,000 + 140,000
+    expect(result.totalCosts).toBeCloseTo(229400) // 109,000 + 120,400
+    expect(result.netValue).toBeCloseTo(788600)
+    expect(result.roi).toBeCloseTo(3.438, 3)
+    expect(result.paybackMonths).toBe(10)
+  })
+})

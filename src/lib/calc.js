@@ -1,0 +1,118 @@
+// All the maths for the app. Pure functions only: numbers in, numbers out.
+// Percentages are fractions, so 80% is 0.8 (the same as Excel).
+
+export const WORKING_WEEKS = 46
+
+export const DEFAULT_SCENARIOS = {
+  worst: { hours: 0.7, adoption: 0.8, costs: 1.2 },
+  base: { hours: 1, adoption: 1, costs: 1 },
+  best: { hours: 1.2, adoption: 1.1, costs: 0.9 },
+}
+
+const sum = (numbers) => numbers.reduce((total, n) => total + n, 0)
+
+// ---------- One use case, one year (year is 1, 2 or 3) ----------
+
+export function adoption(useCase, year) {
+  return year === 1 ? useCase.targetAdoption * useCase.year1Ramp : useCase.targetAdoption
+}
+
+export function hoursSaved(useCase, year) {
+  return useCase.people * useCase.hoursSavedPerWeek * WORKING_WEEKS * adoption(useCase, year)
+}
+
+export function labourSaving(useCase, year) {
+  return hoursSaved(useCase, year) * useCase.loadedHourlyCost
+}
+
+export function benefit(useCase, year) {
+  // With no adoption there is no benefit (this also avoids dividing by zero)
+  if (useCase.targetAdoption === 0) return 0
+  const qualityBenefit =
+    (useCase.qualityBenefitPerYear * adoption(useCase, year)) / useCase.targetAdoption
+  return labourSaving(useCase, year) + qualityBenefit
+}
+
+// The same every year
+export function runningCost(useCase) {
+  return useCase.people * useCase.licencePerUserPerMonth * 12 + useCase.otherRunningCostPerYear
+}
+
+// Year 0 is the one-off implementation cost
+export function net(useCase, year) {
+  if (year === 0) return -useCase.implementationCost
+  return benefit(useCase, year) - runningCost(useCase)
+}
+
+// ---------- Scenarios ----------
+
+// Returns an adjusted copy of the use case. The original is not changed.
+export function applyScenario(useCase, scenario) {
+  const targetAdoption = Math.min(useCase.targetAdoption * scenario.adoption, 1)
+
+  // The quality benefit moves with adoption, measured against the original target
+  const adoptionChange = useCase.targetAdoption === 0 ? 0 : targetAdoption / useCase.targetAdoption
+
+  return {
+    ...useCase,
+    hoursSavedPerWeek: useCase.hoursSavedPerWeek * scenario.hours,
+    targetAdoption,
+    qualityBenefitPerYear: useCase.qualityBenefitPerYear * adoptionChange,
+    licencePerUserPerMonth: useCase.licencePerUserPerMonth * scenario.costs,
+    otherRunningCostPerYear: useCase.otherRunningCostPerYear * scenario.costs,
+    implementationCost: useCase.implementationCost * scenario.costs,
+  }
+}
+
+// ---------- 3-year results ----------
+
+// 7.05 means 705%. Returns null if there are no costs to compare against.
+export function threeYearRoi(totalBenefits, totalCosts) {
+  if (totalCosts === 0) return null
+  return (totalBenefits - totalCosts) / totalCosts
+}
+
+// yearlyNets is [Year 1, Year 2, Year 3]. Returns the first month (1 to 36) where
+// the running total reaches zero, or null if it never does ("> 3 yrs" on screen).
+export function paybackMonths(implementationCost, yearlyNets) {
+  let cumulative = -implementationCost
+  for (let month = 1; month <= yearlyNets.length * 12; month++) {
+    cumulative += yearlyNets[Math.ceil(month / 12) - 1] / 12
+    // Computers store decimals very slightly off, so allow a tiny margin
+    if (cumulative >= -0.000001) return month
+  }
+  return null
+}
+
+// Turns yearly figures into totals, ROI and payback
+function buildSummary(implementationCost, benefits, runningCosts) {
+  const nets = benefits.map((b, i) => b - runningCosts[i])
+  const totalBenefits = sum(benefits)
+  const totalCosts = sum(runningCosts) + implementationCost
+  return {
+    implementationCost,
+    benefits, // [Year 1, Year 2, Year 3]
+    runningCosts, // [Year 1, Year 2, Year 3]
+    nets: [-implementationCost, ...nets], // [Year 0, Year 1, Year 2, Year 3]
+    totalBenefits,
+    totalCosts,
+    netValue: totalBenefits - totalCosts,
+    roi: threeYearRoi(totalBenefits, totalCosts),
+    paybackMonths: paybackMonths(implementationCost, nets),
+  }
+}
+
+export function summarise(useCase, scenario = DEFAULT_SCENARIOS.base) {
+  return summarisePortfolio([useCase], scenario)
+}
+
+// Adds up all the use cases first, then works out ROI and payback on the totals
+export function summarisePortfolio(useCases, scenario = DEFAULT_SCENARIOS.base) {
+  const adjusted = useCases.map((useCase) => applyScenario(useCase, scenario))
+  const years = [1, 2, 3]
+  return buildSummary(
+    sum(adjusted.map((useCase) => useCase.implementationCost)),
+    years.map((year) => sum(adjusted.map((useCase) => benefit(useCase, year)))),
+    years.map(() => sum(adjusted.map((useCase) => runningCost(useCase)))),
+  )
+}
