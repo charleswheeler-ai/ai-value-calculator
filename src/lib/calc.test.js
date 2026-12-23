@@ -9,7 +9,9 @@ import {
   labourSaving,
   net,
   paybackMonths,
+  rankUseCases,
   runningCost,
+  runningTotals,
   summarise,
   summarisePortfolio,
   threeYearRoi,
@@ -128,6 +130,12 @@ describe('applyScenario', () => {
   })
 })
 
+describe('runningTotals', () => {
+  test('10, then 10 + 5, then 10 + 5 - 3', () => {
+    expect(runningTotals([10, 5, -3])).toEqual([10, 15, 12])
+  })
+})
+
 describe('threeYearRoi', () => {
   test('(878,000 - 109,000) / 109,000 = 705.5%', () => {
     expect(threeYearRoi(878000, 109000)).toBeCloseTo(7.055, 3)
@@ -165,6 +173,11 @@ describe('summarise (3-year results for the example)', () => {
     ;[175600, 351200, 351200].forEach((n, i) => expect(result.benefits[i]).toBeCloseTo(n))
     ;[23000, 23000, 23000].forEach((n, i) => expect(result.runningCosts[i]).toBeCloseTo(n))
     ;[-40000, 152600, 328200, 328200].forEach((n, i) => expect(result.nets[i]).toBeCloseTo(n))
+    ;[2760, 5520, 5520].forEach((n, i) => expect(result.hoursSaved[i]).toBeCloseTo(n))
+    // -40,000 + 152,600 = 112,600, then + 328,200 each year
+    ;[-40000, 112600, 440800, 769000].forEach((n, i) =>
+      expect(result.cumulativeNets[i]).toBeCloseTo(n),
+    )
     expect(result.totalBenefits).toBeCloseTo(878000)
     expect(result.totalCosts).toBeCloseTo(109000)
     expect(result.netValue).toBeCloseTo(769000)
@@ -203,10 +216,30 @@ describe('summarisePortfolio', () => {
   test('adds up both use cases, then recalculates ROI and payback', () => {
     const result = summarisePortfolio([example, second])
     expect(result.implementationCost).toBeCloseTo(140000)
+    expect(result.hoursSaved[1]).toBeCloseTo(6440) // 5,520 + 920
     expect(result.totalBenefits).toBeCloseTo(1018000) // 878,000 + 140,000
     expect(result.totalCosts).toBeCloseTo(229400) // 109,000 + 120,400
     expect(result.netValue).toBeCloseTo(788600)
     expect(result.roi).toBeCloseTo(3.438, 3)
     expect(result.paybackMonths).toBe(10)
+  })
+})
+
+describe('rankUseCases', () => {
+  const useCases = [
+    { ...second, id: 'small', name: 'Small' },
+    { ...example, id: 'big', name: 'Big' },
+  ]
+
+  test('puts the highest net value first: 769,000 then 19,600', () => {
+    const ranked = rankUseCases(useCases)
+    expect(ranked.map((r) => r.name)).toEqual(['Big', 'Small'])
+    expect(ranked[0].netValue).toBeCloseTo(769000)
+    expect(ranked[1].netValue).toBeCloseTo(19600)
+  })
+
+  test('uses the chosen scenario and leaves the original order alone', () => {
+    expect(rankUseCases(useCases, worst)[0].netValue).toBeCloseTo(372880)
+    expect(useCases[0].id).toBe('small')
   })
 })

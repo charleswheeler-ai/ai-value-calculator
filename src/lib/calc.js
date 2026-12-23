@@ -84,8 +84,13 @@ export function paybackMonths(implementationCost, yearlyNets) {
   return null
 }
 
+// The running total: [10, 5, -3] becomes [10, 15, 12]
+export function runningTotals(numbers) {
+  return numbers.map((_, i) => sum(numbers.slice(0, i + 1)))
+}
+
 // Turns yearly figures into totals, ROI and payback
-function buildSummary(implementationCost, benefits, runningCosts) {
+function buildSummary(implementationCost, benefits, runningCosts, hours) {
   const nets = benefits.map((b, i) => b - runningCosts[i])
   const totalBenefits = sum(benefits)
   const totalCosts = sum(runningCosts) + implementationCost
@@ -93,7 +98,9 @@ function buildSummary(implementationCost, benefits, runningCosts) {
     implementationCost,
     benefits, // [Year 1, Year 2, Year 3]
     runningCosts, // [Year 1, Year 2, Year 3]
+    hoursSaved: hours, // [Year 1, Year 2, Year 3]
     nets: [-implementationCost, ...nets], // [Year 0, Year 1, Year 2, Year 3]
+    cumulativeNets: runningTotals([-implementationCost, ...nets]), // [Year 0 to Year 3]
     totalBenefits,
     totalCosts,
     netValue: totalBenefits - totalCosts,
@@ -114,5 +121,13 @@ export function summarisePortfolio(useCases, scenario = DEFAULT_SCENARIOS.base) 
     sum(adjusted.map((useCase) => useCase.implementationCost)),
     years.map((year) => sum(adjusted.map((useCase) => benefit(useCase, year)))),
     years.map(() => sum(adjusted.map((useCase) => runningCost(useCase)))),
+    years.map((year) => sum(adjusted.map((useCase) => hoursSaved(useCase, year)))),
   )
+}
+
+// Each use case with its results, highest 3-year net value first
+export function rankUseCases(useCases, scenario = DEFAULT_SCENARIOS.base) {
+  return useCases
+    .map((useCase) => ({ id: useCase.id, name: useCase.name, ...summarise(useCase, scenario) }))
+    .sort((a, b) => b.netValue - a.netValue)
 }

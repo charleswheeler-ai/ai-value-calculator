@@ -40,7 +40,7 @@ otherRunningCostPerYear ($), implementationCost ($, one-off)
 - net(y) = benefit(y) - runningCost(y); Year 0 = -implementationCost
 - 3-yr ROI = (sum benefits Y1-3 - sum costs incl. implementation) / sum costs
 - Payback (months) = first month where cumulative net >= 0 (monthly = yearly/12).
-  If never within 36 months, show "> 3 yrs".
+  If never within 36 months, show "> 3 yrs". If there is no benefit at all, show "n/a".
 - Scenarios (multipliers, editable in Settings):
   worst: hours x0.7, adoption x0.8, costs x1.2
   base: x1.0

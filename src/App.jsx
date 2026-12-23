@@ -7,6 +7,7 @@ import DashboardTab from './tabs/DashboardTab.jsx'
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('Assumptions')
+  const [scenario, setScenario] = useState('base')
   const [useCases, setUseCases] = useState(() => loadUseCases())
 
   function changeInput(id, key, value) {
@@ -29,7 +30,7 @@ export default function App() {
         {activeTab === 'Assumptions' ? (
           <AssumptionsTab useCases={useCases} onChange={changeInput} onReset={resetInputs} />
         ) : (
-          <DashboardTab />
+          <DashboardTab useCases={useCases} scenario={scenario} onScenarioChange={setScenario} />
         )}
       </main>
     </div>

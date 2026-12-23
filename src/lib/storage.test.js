@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { summarise } from './calc.js'
+import { DEFAULT_SCENARIOS, summarise } from './calc.js'
 import { DEFAULT_USE_CASES } from './defaults.js'
 import { clearSavedUseCases, loadUseCases, saveUseCases } from './storage.js'
 
@@ -51,13 +51,20 @@ describe('the default use cases tell a varied story', () => {
   test.each([
     // id, 3-year benefits, 3-year costs, ROI, payback month
     ['fpa', 815000, 201000, 3.055, 11],
-    ['claims', 913968, 659600, 0.386, 26],
-    ['contact-centre', 1466400, 910000, 0.611, 20],
+    ['claims', 1169400, 499600, 1.341, 16],
+    ['contact-centre', 1466400, 830000, 0.767, 17],
   ])('%s', (id, benefits, costs, roi, payback) => {
     const result = summarise(DEFAULT_USE_CASES.find((u) => u.id === id))
     expect(result.totalBenefits).toBeCloseTo(benefits)
     expect(result.totalCosts).toBeCloseTo(costs)
     expect(result.roi).toBeCloseTo(roi, 3)
     expect(result.paybackMonths).toBe(payback)
+  })
+
+  test('all pay back within 18 months in Base, but Worst still shows some risk', () => {
+    const paybacks = (scenario) => DEFAULT_USE_CASES.map((u) => summarise(u, scenario).paybackMonths)
+    paybacks(DEFAULT_SCENARIOS.base).forEach((months) => expect(months).toBeLessThanOrEqual(18))
+    // null means it never pays back within 3 years
+    expect(paybacks(DEFAULT_SCENARIOS.worst)).toEqual([18, 28, null])
   })
 })

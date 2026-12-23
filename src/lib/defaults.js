@@ -20,14 +20,14 @@ export const DEFAULT_USE_CASES = [
     id: 'claims',
     name: 'Claims triage',
     people: 60,
-    hoursSavedPerWeek: 3,
+    hoursSavedPerWeek: 4,
     targetAdoption: 0.7,
-    year1Ramp: 0.4,
+    year1Ramp: 0.5,
     loadedHourlyCost: 45,
     qualityBenefitPerYear: 120000,
     licencePerUserPerMonth: 60,
-    otherRunningCostPerYear: 60000,
-    implementationCost: 350000,
+    otherRunningCostPerYear: 40000,
+    implementationCost: 250000,
   },
   {
     id: 'contact-centre',
@@ -40,7 +40,7 @@ export const DEFAULT_USE_CASES = [
     qualityBenefitPerYear: 150000,
     licencePerUserPerMonth: 50,
     otherRunningCostPerYear: 80000,
-    implementationCost: 400000,
+    implementationCost: 320000,
   },
 ]
 

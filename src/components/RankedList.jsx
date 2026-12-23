@@ -1,0 +1,73 @@
+import { formatMoney, formatPayback, formatRoi } from '../lib/format.js'
+import Card from './Card.jsx'
+
+// On phones ROI and payback drop below the bar. From "sm" up, it's one row of columns
+const COLUMNS =
+  'grid grid-cols-[1.25rem_1fr_auto] items-center gap-x-4 gap-y-2 sm:grid-cols-[1.25rem_minmax(8rem,14rem)_4.5rem_1fr_4.5rem_5.5rem]'
+const HEADING = 'text-xs font-medium uppercase tracking-wider text-slate-400'
+
+export default function RankedList({ ranked }) {
+  // The scale always includes zero, so negative bars can point left from it
+  const values = ranked.map((item) => item.netValue)
+  const lowest = Math.min(0, ...values)
+  const range = Math.max(0, ...values) - lowest || 1
+  const zeroAt = (-lowest / range) * 100
+
+  return (
+    <Card>
+      <h2 className="text-lg font-bold">Use cases ranked</h2>
+      <p className="mt-1 text-sm text-slate-400">By 3-year net benefit</p>
+
+      <div aria-hidden="true" className={`${COLUMNS} mt-6 hidden border-b border-line pb-2 sm:grid ${HEADING}`}>
+        <span />
+        <span>Use case</span>
+        <span className="col-span-2">Net benefit ↓</span>
+        <span className="text-right">ROI</span>
+        <span className="text-right">Payback</span>
+      </div>
+
+      <ol className="mt-4 sm:mt-0">
+        {ranked.map((item, i) => {
+          const isNegative = item.netValue < 0
+          const width = (Math.abs(item.netValue) / range) * 100
+          return (
+            <li
+              key={item.id}
+              className={`${COLUMNS} border-b border-line py-4 transition-colors last:border-0 hover:bg-white/[0.03]`}
+            >
+              <span className="text-sm text-slate-400">{i + 1}</span>
+              <span className="font-semibold">{item.name}</span>
+              <span className="text-right font-bold tabular-nums sm:text-left">
+                <span className="sr-only">Net benefit </span>
+                {formatMoney(item.netValue)}
+              </span>
+
+              <span className="relative col-span-3 h-6 rounded bg-page sm:col-span-1">
+                <span
+                  className={`absolute inset-y-0 transition-all duration-300 ${
+                    isNegative ? 'rounded-l bg-negative' : 'rounded-r bg-positive'
+                  }`}
+                  style={{ left: `${isNegative ? zeroAt - width : zeroAt}%`, width: `${width}%` }}
+                />
+                {lowest < 0 && (
+                  <span className="absolute -inset-y-1 w-px bg-slate-400" style={{ left: `${zeroAt}%` }} />
+                )}
+              </span>
+
+              <span className="col-span-3 flex gap-6 text-sm tabular-nums sm:contents">
+                <span className="sm:text-right">
+                  <span className="text-slate-400 sm:sr-only">ROI </span>
+                  {formatRoi(item.roi)}
+                </span>
+                <span className="sm:text-right">
+                  <span className="text-slate-400 sm:sr-only">Payback </span>
+                  {formatPayback(item)}
+                </span>
+              </span>
+            </li>
+          )
+        })}
+      </ol>
+    </Card>
+  )
+}
