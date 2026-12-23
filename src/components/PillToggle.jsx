@@ -15,7 +15,7 @@ export default function PillToggle({ label, options, selected, onChange }) {
             type="button"
             aria-pressed={isActive}
             onClick={() => onChange(option.key)}
-            className={`whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-semibold transition-colors sm:px-5 ${
+            className={`whitespace-nowrap rounded-full px-2.5 py-2.5 text-sm font-semibold transition-colors sm:px-5 sm:py-1.5 ${
               isActive ? 'bg-benefit/25 text-blue-200' : 'text-slate-400 hover:text-white'
             }`}
           >

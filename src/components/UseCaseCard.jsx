@@ -6,12 +6,7 @@ export default function UseCaseCard({ useCase, onChange }) {
   return (
     <Card>
       <h2 className="text-lg font-bold">{useCase.name}</h2>
-      {useCase.description ? (
-        <p className="mt-1 text-sm text-slate-400">{useCase.description}</p>
-      ) : (
-        // A blank line keeps the cards lined up when they sit side by side
-        <p aria-hidden="true" className="mt-1 hidden text-sm xl:block">&nbsp;</p>
-      )}
+      <p className="mt-1 text-sm text-slate-400">{useCase.description}</p>
 
       <div className="mt-6 grid gap-8 lg:grid-cols-3 xl:grid-cols-1">
         {INPUT_GROUPS.map((group) => (

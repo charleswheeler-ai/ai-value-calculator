@@ -28,3 +28,7 @@ Thumbs.db
 
 # Design inspiration images (other people's work, kept on this computer only)
 design-refs/
+
+# Impeccable design skill (third-party tool, kept on this computer only)
+.claude/
+.impeccable/

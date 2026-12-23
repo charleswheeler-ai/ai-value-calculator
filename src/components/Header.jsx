@@ -34,7 +34,7 @@ export default function Header({ activeTab, onTabChange, onOpenSettings }) {
           aria-label="Settings"
           aria-haspopup="dialog"
           title="Settings"
-          className="ml-auto rounded-lg p-2 text-slate-400 transition-colors hover:bg-card hover:text-white"
+          className="-mr-3 ml-auto rounded-lg p-3 text-slate-400 transition-colors hover:bg-card hover:text-white"
         >
           <GearIcon />
         </button>

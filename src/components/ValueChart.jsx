@@ -61,8 +61,8 @@ export default function ValueChart({ summary }) {
             <YAxis tick={AXIS_TEXT} tickLine={false} axisLine={false} tickFormatter={formatMoney} width={60} />
             <ReferenceLine y={0} stroke="var(--color-slate-500)" />
             <Tooltip content={<ChartTooltip />} cursor={{ stroke: 'var(--color-slate-600)' }} />
-            <Bar dataKey="benefits" fill={BENEFITS.color} maxBarSize={24} radius={[4, 4, 0, 0]} animationDuration={400} />
-            <Bar dataKey="costs" fill={COSTS.color} maxBarSize={24} radius={[4, 4, 0, 0]} animationDuration={400} />
+            <Bar dataKey="benefits" fill={BENEFITS.color} maxBarSize={32} radius={[4, 4, 0, 0]} animationDuration={400} />
+            <Bar dataKey="costs" fill={COSTS.color} maxBarSize={32} radius={[4, 4, 0, 0]} animationDuration={400} />
             <Line
               dataKey="cumulative"
               stroke={CUMULATIVE.color}

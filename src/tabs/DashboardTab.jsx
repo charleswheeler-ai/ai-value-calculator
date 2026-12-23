@@ -59,7 +59,7 @@ export default function DashboardTab({
         {selected ? selected.name : 'All use cases'}
       </h2>
 
-      <div className="mt-4 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-6 xl:grid-cols-4">
         <KpiTile label="3-year net benefit" value={formatMoney(summary.netValue)} color={resultColor} />
         <KpiTile label="3-year ROI" value={formatRoi(summary.roi)} color={resultColor} />
         <KpiTile label="Payback" value={formatPayback(summary)} />

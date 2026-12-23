@@ -39,7 +39,7 @@ export default function InputField({ field, color, value, onChange }) {
         <label htmlFor={id} className="text-sm text-slate-300">
           {field.label}
         </label>
-        <div className="flex w-40 shrink-0 items-center rounded-lg border border-line bg-page pr-2.5 transition-colors focus-within:border-slate-400 hover:border-slate-600">
+        <div className="flex w-40 shrink-0 items-center rounded-lg border border-field bg-page pr-2.5 transition-colors focus-within:border-benefit hover:border-slate-400">
           <input
             id={id}
             type="text"
@@ -67,7 +67,7 @@ export default function InputField({ field, color, value, onChange }) {
         step={field.step}
         value={Math.min(shown, field.sliderMax)}
         onChange={(event) => update(Number(event.target.value))}
-        className="slider mt-2"
+        className="slider mt-1"
         style={{ '--slider-color': color, '--slider-fill': `${fill}%` }}
       />
     </div>

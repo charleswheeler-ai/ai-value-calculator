@@ -3,7 +3,7 @@ import Card from './Card.jsx'
 
 // On phones ROI and payback drop below the bar. From "sm" up, it's one row of columns
 const COLUMNS =
-  'grid grid-cols-[1.25rem_1fr_auto] items-center gap-x-4 gap-y-2 sm:grid-cols-[1.25rem_minmax(8rem,14rem)_4.5rem_1fr_4.5rem_5.5rem]'
+  'grid grid-cols-[1.25rem_1fr_auto_1rem] items-center gap-x-4 gap-y-2 sm:grid-cols-[1.25rem_minmax(8rem,14rem)_4.5rem_1fr_4.5rem_5.5rem_1rem]'
 const HEADING = 'text-xs font-medium uppercase tracking-wider text-slate-400'
 
 export default function RankedList({ ranked, onSelect }) {
@@ -21,9 +21,13 @@ export default function RankedList({ ranked, onSelect }) {
       <div aria-hidden="true" className={`${COLUMNS} mt-6 hidden border-b border-line pb-2 sm:grid ${HEADING}`}>
         <span />
         <span>Use case</span>
-        <span className="col-span-2">Net benefit ↓</span>
+        <span className="col-span-2 flex items-center gap-1.5">
+          Net benefit
+          <Icon path="M12 5v14M6 13l6 6 6-6" className="size-3" />
+        </span>
         <span className="text-right">ROI</span>
         <span className="text-right">Payback</span>
+        <span />
       </div>
 
       <ol className="mt-4 sm:mt-0">
@@ -33,7 +37,7 @@ export default function RankedList({ ranked, onSelect }) {
           return (
             <li
               key={item.id}
-              className={`${COLUMNS} relative border-b border-line py-4 transition-colors last:border-0 hover:bg-white/[0.03]`}
+              className={`${COLUMNS} group relative border-b border-line py-4 transition-colors last:border-0 hover:bg-white/[0.03]`}
             >
               <span className="text-sm text-slate-400">{i + 1}</span>
               {/* The button's invisible "after" layer covers the row, so all of it is clickable */}
@@ -49,9 +53,14 @@ export default function RankedList({ ranked, onSelect }) {
                 {formatMoney(item.netValue)}
               </span>
 
-              <span className="relative col-span-3 h-6 rounded bg-page sm:col-span-1">
+              <Icon
+                path="M9 6l6 6-6 6"
+                className="size-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-white sm:order-last"
+              />
+
+              <span className="relative col-span-4 h-6 rounded bg-page sm:col-span-1">
                 <span
-                  className={`absolute inset-y-0 transition-all duration-300 ${
+                  className={`absolute inset-y-0 opacity-80 transition-all duration-300 group-hover:opacity-100 ${
                     isNegative ? 'rounded-l bg-negative' : 'rounded-r bg-positive'
                   }`}
                   style={{ left: `${isNegative ? zeroAt - width : zeroAt}%`, width: `${width}%` }}
@@ -61,7 +70,7 @@ export default function RankedList({ ranked, onSelect }) {
                 )}
               </span>
 
-              <span className="col-span-3 flex gap-6 text-sm tabular-nums sm:contents">
+              <span className="col-span-4 flex gap-6 text-sm tabular-nums sm:contents">
                 <span className="sm:text-right">
                   <span className="text-slate-400 sm:sr-only">ROI </span>
                   {formatRoi(item.roi)}
@@ -76,5 +85,22 @@ export default function RankedList({ ranked, onSelect }) {
         })}
       </ol>
     </Card>
+  )
+}
+
+function Icon({ path, className }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={path} />
+    </svg>
   )
 }
