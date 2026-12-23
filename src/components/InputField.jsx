@@ -1,0 +1,75 @@
+import { useId, useRef, useState } from 'react'
+
+const round = (number, decimals) => Number(number.toFixed(decimals))
+
+// One input: a label, a number box with its unit, and a slider that stays in step
+export default function InputField({ field, color, value, onChange }) {
+  const id = useId()
+  const [draft, setDraft] = useState(null) // the text being typed, or null when not typing
+  const valueBeforeTyping = useRef(value)
+
+  // Percentages are stored as 0.8 but shown as 80
+  const shown = field.percent ? round(value * 100, 2) : value
+  const shownText = shown.toLocaleString('en-US')
+
+  function update(number) {
+    const limited = Math.min(round(number, field.whole ? 0 : 2), field.max)
+    onChange(field.percent ? limited / 100 : limited)
+  }
+
+  function startTyping() {
+    valueBeforeTyping.current = value
+    setDraft(shownText)
+  }
+
+  function handleTyping(event) {
+    const text = event.target.value.replace(/[$,%\s]/g, '')
+    if (!/^\d*\.?\d*$/.test(text)) return // ignore letters and minus signs
+    // Keep the text exactly as typed, commas included, so the cursor doesn't jump
+    setDraft(event.target.value)
+    if (/\d/.test(text)) update(Number(text))
+    else onChange(valueBeforeTyping.current) // an empty box goes back to the old number
+  }
+
+  const fill = Math.min((shown / field.sliderMax) * 100, 100)
+
+  return (
+    <div>
+      <div className="flex items-center justify-between gap-3">
+        <label htmlFor={id} className="text-sm text-slate-300">
+          {field.label}
+        </label>
+        <div className="flex w-40 shrink-0 items-center rounded-lg border border-line bg-page pr-2.5 transition-colors focus-within:border-slate-400 hover:border-slate-600">
+          <input
+            id={id}
+            type="text"
+            inputMode="decimal"
+            autoComplete="off"
+            aria-describedby={`${id}-unit`}
+            value={draft ?? shownText}
+            onFocus={startTyping}
+            onChange={handleTyping}
+            onBlur={() => setDraft(null)}
+            onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.blur()}
+            className="w-full min-w-0 bg-transparent py-1.5 pl-2.5 pr-2 text-right text-sm font-semibold tabular-nums outline-none"
+          />
+          <span id={`${id}-unit`} className="shrink-0 whitespace-nowrap text-xs text-slate-400">
+            {field.unit}
+          </span>
+        </div>
+      </div>
+      <input
+        type="range"
+        aria-label={`${field.label} slider`}
+        aria-valuetext={`${shownText} ${field.unit}`}
+        min={0}
+        max={field.sliderMax}
+        step={field.step}
+        value={Math.min(shown, field.sliderMax)}
+        onChange={(event) => update(Number(event.target.value))}
+        className="slider mt-2"
+        style={{ '--slider-color': color, '--slider-fill': `${fill}%` }}
+      />
+    </div>
+  )
+}

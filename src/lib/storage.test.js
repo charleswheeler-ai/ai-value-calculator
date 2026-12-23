@@ -1,0 +1,63 @@
+import { describe, expect, test } from 'vitest'
+import { summarise } from './calc.js'
+import { DEFAULT_USE_CASES } from './defaults.js'
+import { clearSavedUseCases, loadUseCases, saveUseCases } from './storage.js'
+
+// A stand-in for the browser's localStorage. It returns "text" until something is saved
+function fakeStorage(text = null) {
+  return {
+    getItem: () => text,
+    setItem: (key, value) => (text = value),
+    removeItem: () => (text = null),
+  }
+}
+
+describe('saving and loading', () => {
+  test('uses the defaults when nothing is saved', () => {
+    expect(loadUseCases(fakeStorage())).toEqual(DEFAULT_USE_CASES)
+  })
+
+  test('a changed value is saved, loaded, then cleared', () => {
+    const storage = fakeStorage()
+    const changed = DEFAULT_USE_CASES.map((u) => (u.id === 'claims' ? { ...u, people: 99 } : u))
+    saveUseCases(changed, storage)
+    expect(loadUseCases(storage)).toEqual(changed)
+    clearSavedUseCases(storage)
+    expect(loadUseCases(storage)).toEqual(DEFAULT_USE_CASES)
+  })
+
+  test.each(['not json', 'null', '[]', '5', '{"fpa":null}'])('damaged data (%s) gives the defaults', (text) => {
+    expect(loadUseCases(fakeStorage(text))).toEqual(DEFAULT_USE_CASES)
+  })
+
+  test('keeps good values and ignores bad ones', () => {
+    const saved = { fpa: { people: 30, hoursSavedPerWeek: -1, targetAdoption: 80, year1Ramp: 'x' } }
+    const [fpa] = loadUseCases(fakeStorage(JSON.stringify(saved)))
+    expect(fpa).toEqual({ ...DEFAULT_USE_CASES[0], people: 30 })
+  })
+
+  test('does not crash when the browser blocks storage', () => {
+    const blocked = () => {
+      throw new Error('blocked')
+    }
+    const storage = { getItem: blocked, setItem: blocked, removeItem: blocked }
+    expect(loadUseCases(storage)).toEqual(DEFAULT_USE_CASES)
+    expect(() => saveUseCases(DEFAULT_USE_CASES, storage)).not.toThrow()
+    expect(() => clearSavedUseCases(storage)).not.toThrow()
+  })
+})
+
+describe('the default use cases tell a varied story', () => {
+  test.each([
+    // id, 3-year benefits, 3-year costs, ROI, payback month
+    ['fpa', 815000, 201000, 3.055, 11],
+    ['claims', 913968, 659600, 0.386, 26],
+    ['contact-centre', 1466400, 910000, 0.611, 20],
+  ])('%s', (id, benefits, costs, roi, payback) => {
+    const result = summarise(DEFAULT_USE_CASES.find((u) => u.id === id))
+    expect(result.totalBenefits).toBeCloseTo(benefits)
+    expect(result.totalCosts).toBeCloseTo(costs)
+    expect(result.roi).toBeCloseTo(roi, 3)
+    expect(result.paybackMonths).toBe(payback)
+  })
+})

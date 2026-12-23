@@ -24,3 +24,47 @@
     @apply cursor-pointer;
   }
 }
+
+/* Sliders. InputField.jsx sets --slider-color and --slider-fill on each one.
+   Chrome/Edge/Safari and Firefox need separate rules for the round handle. */
+@layer components {
+  .slider {
+    display: block;
+    width: 100%;
+    height: 1rem;
+    appearance: none;
+    cursor: pointer;
+    border-radius: 999px;
+    background: linear-gradient(
+        to right,
+        var(--slider-color) var(--slider-fill),
+        var(--color-line) var(--slider-fill)
+      )
+      center / 100% 4px no-repeat;
+  }
+
+  .slider::-webkit-slider-thumb {
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border: 3px solid var(--color-card);
+    border-radius: 999px;
+    background: var(--slider-color);
+    box-shadow: 0 0 0 1px var(--slider-color);
+  }
+
+  .slider::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 14px;
+    height: 14px;
+    border: 3px solid var(--color-card);
+    border-radius: 999px;
+    background: var(--slider-color);
+    box-shadow: 0 0 0 1px var(--slider-color);
+  }
+
+  .slider:focus-visible {
+    outline: 2px solid var(--slider-color);
+    outline-offset: 2px;
+  }
+}
