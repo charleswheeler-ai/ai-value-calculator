@@ -1,0 +1,52 @@
+# AI Value Calculator
+
+## What it is
+A dark, sleek web dashboard showing the business case for AI use cases.
+Two tabs: Assumptions and Dashboard, plus a small Settings drawer (gear icon).
+Fictional example data only. Never real client or company data.
+
+## Stack
+React + Vite + Tailwind CSS + Recharts. No backend. Deployed free on Netlify.
+State lives in React and is saved to localStorage.
+
+## Style (look at /design-refs)
+- Inspired by Solio / FPL data dashboards: near-black navy background (#0B1020),
+  slightly lighter cards (#121A2E), thin subtle borders, lots of space.
+- Bright accents: blue (#3B82F6) for benefits, orange (#F97316) for costs,
+  green (#22C55E) for positive and red (#EF4444) for negative.
+- Big bold numbers for KPIs, small grey uppercase labels.
+- Ranked horizontal bar lists like Solio "Teams to target".
+- Font: Inter. Rounded corners, subtle hover effects. No clutter.
+- Currency USD, formatted like $1.2M / $340K.
+
+## Use cases (defaults)
+1. FP&A and Reporting: variance analysis and commentary
+2. Claims triage
+3. Contact centre agent assist
+
+## Inputs per use case
+people, hoursSavedPerWeek, targetAdoption (%), year1Ramp (% of target reached in Year 1),
+loadedHourlyCost ($), qualityBenefitPerYear ($), licencePerUserPerMonth ($),
+otherRunningCostPerYear ($), implementationCost ($, one-off)
+
+## Maths (keep ALL of it in src/lib/calc.js, pure functions, no UI code)
+- WORKING_WEEKS = 46
+- adoption Y1 = targetAdoption * year1Ramp; Y2 and Y3 = targetAdoption
+- hoursSaved(y) = people * hoursSavedPerWeek * WORKING_WEEKS * adoption(y)
+- labourSaving(y) = hoursSaved(y) * loadedHourlyCost
+- benefit(y) = labourSaving(y) + qualityBenefitPerYear * adoption(y) / targetAdoption
+- runningCost(y) = people * licencePerUserPerMonth * 12 + otherRunningCostPerYear
+- net(y) = benefit(y) - runningCost(y); Year 0 = -implementationCost
+- 3-yr ROI = (sum benefits Y1-3 - sum costs incl. implementation) / sum costs
+- Payback (months) = first month where cumulative net >= 0 (monthly = yearly/12).
+  If never within 36 months, show "> 3 yrs".
+- Scenarios (multipliers, editable in Settings):
+  worst: hours x0.7, adoption x0.8, costs x1.2
+  base: x1.0
+  best: hours x1.2, adoption x1.1 (cap 100%), costs x0.9
+- Portfolio = sum of all use cases (payback and ROI recalculated on the totals).
+
+## Rules
+- Small steps. Explain changes in plain English. I'm a beginner.
+- Every function in calc.js has a test (Vitest) with numbers I can check in Excel.
+- Never invent extra features without asking.

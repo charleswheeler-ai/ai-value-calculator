@@ -1,0 +1,30 @@
+# Installed packages (recreated by "npm install")
+node_modules/
+
+# Built site (recreated by "npm run build")
+dist/
+
+# Test coverage reports
+coverage/
+
+# Logs
+*.log
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+*.local
+
+# Netlify local folder
+.netlify/
+
+# Editor and operating system files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Design inspiration images (other people's work, kept on this computer only)
+design-refs/

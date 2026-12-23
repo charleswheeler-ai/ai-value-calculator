@@ -1,0 +1,26 @@
+@import 'tailwindcss';
+
+/* Our colours and font. Each one becomes a Tailwind class,
+   e.g. --color-card gives us "bg-card", "text-card" and "border-card". */
+@theme {
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+
+  --color-page: #0b1020;
+  --color-card: #121a2e;
+  --color-line: #1f2a44;
+
+  --color-benefit: #3b82f6;
+  --color-cost: #f97316;
+  --color-positive: #22c55e;
+  --color-negative: #ef4444;
+}
+
+@layer base {
+  body {
+    @apply bg-page font-sans text-white antialiased;
+  }
+
+  button {
+    @apply cursor-pointer;
+  }
+}
