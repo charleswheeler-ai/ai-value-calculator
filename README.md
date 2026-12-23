@@ -1,0 +1,51 @@
+# AI Value Calculator
+
+A dark, interactive dashboard that shows the business case for AI use cases: what they cost, what they save, and when they pay back.
+
+**[Open the live app](https://ai-value-calculators.netlify.app)**
+
+> All data is fictional and for illustration only.
+
+## Screenshot
+
+_Screenshot coming soon._
+
+<!-- To add one: save the image as docs/screenshot.png, then replace the line above with:
+![Dashboard showing the portfolio view](docs/screenshot.png)
+-->
+
+## What it does
+
+- **Assumptions:** adjust people, hours saved, adoption, benefits and costs for three example use cases: FP&A and reporting, claims triage, and contact centre agent assist.
+- **Dashboard:** see 3-year net benefit, ROI, payback and hours saved, for the whole portfolio or one use case.
+- **Scenarios:** switch between Worst, Base and Best.
+- **Settings:** edit the scenario multipliers and working weeks per year.
+
+Your numbers are saved only in your own browser. There is no backend.
+
+## Tech stack
+
+- React and Vite
+- Tailwind CSS
+- Recharts
+- Vitest
+- Netlify (hosting)
+
+## Run it locally
+
+You need [Node.js](https://nodejs.org) 22.12 or newer.
+
+```bash
+git clone https://github.com/charleswheeler-ai/ai-value-calculator.git
+cd ai-value-calculator
+npm install
+npm run dev
+```
+
+Then open http://localhost:5173. Run the tests with `npm test`.
+
+The calculations are in [`src/lib/calc.js`](src/lib/calc.js), each covered by tests.
+
+## Built with Claude Code
+
+This project was built with [Claude Code](https://claude.com/claude-code), Anthropic's AI coding tool.
