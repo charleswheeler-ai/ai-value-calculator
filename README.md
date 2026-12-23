@@ -6,13 +6,15 @@ A dark, interactive dashboard that shows the business case for AI use cases: wha
 
 > All data is fictional and for illustration only.
 
-## Screenshot
+## Screenshots
 
-_Screenshot coming soon._
+**Dashboard**
 
-<!-- To add one: save the image as docs/screenshot.png, then replace the line above with:
-![Dashboard showing the portfolio view](docs/screenshot.png)
--->
+![Dashboard showing $1.9M 3-year net benefit, 125% ROI and 15-month payback, a yearly chart of benefits and costs, and the use cases ranked by value](docs/dashboard.png)
+
+**Assumptions**
+
+![Assumptions tab with sliders and number boxes for three example use cases](docs/assumptions.png)
 
 ## What it does
 
