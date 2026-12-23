@@ -1,3 +1,5 @@
+import { DEFAULT_SCENARIOS, WORKING_WEEKS } from './calc.js'
+
 // The use cases and their starting values. All numbers are fictional.
 // Percentages are fractions, so 80% is 0.8 (this is what calc.js expects).
 
@@ -5,6 +7,7 @@ export const DEFAULT_USE_CASES = [
   {
     id: 'fpa',
     name: 'FP&A and Reporting',
+    shortName: 'FP&A',
     description: 'Variance analysis and commentary',
     people: 25,
     hoursSavedPerWeek: 4,
@@ -19,6 +22,7 @@ export const DEFAULT_USE_CASES = [
   {
     id: 'claims',
     name: 'Claims triage',
+    shortName: 'Claims',
     people: 60,
     hoursSavedPerWeek: 4,
     targetAdoption: 0.7,
@@ -32,6 +36,7 @@ export const DEFAULT_USE_CASES = [
   {
     id: 'contact-centre',
     name: 'Contact centre agent assist',
+    shortName: 'Contact centre',
     people: 150,
     hoursSavedPerWeek: 2.5,
     targetAdoption: 0.75,
@@ -80,3 +85,32 @@ export const INPUT_GROUPS = [
 ]
 
 export const INPUT_FIELDS = INPUT_GROUPS.flatMap((group) => group.fields)
+
+// ---------- Settings drawer ----------
+
+// Base isn't here because it always uses the Assumptions as they are
+export const DEFAULT_SETTINGS = {
+  worst: DEFAULT_SCENARIOS.worst,
+  best: DEFAULT_SCENARIOS.best,
+  time: { workingWeeks: WORKING_WEEKS },
+}
+
+const MULTIPLIER = { unit: '×', sliderMax: 2, step: 0.05, max: 5 }
+const MULTIPLIER_FIELDS = [
+  { key: 'hours', label: 'Hours saved', ...MULTIPLIER },
+  { key: 'adoption', label: 'Adoption', ...MULTIPLIER },
+  { key: 'costs', label: 'Costs', ...MULTIPLIER },
+]
+
+export const SETTINGS_GROUPS = [
+  { key: 'worst', title: 'Worst case', color: 'var(--color-negative)', fields: MULTIPLIER_FIELDS },
+  { key: 'best', title: 'Best case', color: 'var(--color-positive)', fields: MULTIPLIER_FIELDS },
+  {
+    key: 'time',
+    title: 'Working time',
+    color: 'var(--color-slate-300)',
+    fields: [
+      { key: 'workingWeeks', label: 'Working weeks per year', unit: 'weeks', sliderMax: 52, step: 1, max: 52, whole: true },
+    ],
+  },
+]

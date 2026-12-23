@@ -1,14 +1,25 @@
 import { useState } from 'react'
 import Header from './components/Header.jsx'
-import { DEFAULT_USE_CASES } from './lib/defaults.js'
-import { clearSavedUseCases, loadUseCases, saveUseCases } from './lib/storage.js'
+import SettingsDrawer from './components/SettingsDrawer.jsx'
+import { DEFAULT_SETTINGS, DEFAULT_USE_CASES } from './lib/defaults.js'
+import {
+  clearSavedSettings,
+  clearSavedUseCases,
+  loadSettings,
+  loadUseCases,
+  saveSettings,
+  saveUseCases,
+} from './lib/storage.js'
 import AssumptionsTab from './tabs/AssumptionsTab.jsx'
 import DashboardTab from './tabs/DashboardTab.jsx'
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('Assumptions')
+  const [view, setView] = useState('portfolio') // or the id of one use case
   const [scenario, setScenario] = useState('base')
   const [useCases, setUseCases] = useState(() => loadUseCases())
+  const [settings, setSettings] = useState(() => loadSettings())
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false)
 
   function changeInput(id, key, value) {
     const updated = useCases.map((useCase) =>
@@ -23,16 +34,45 @@ export default function App() {
     clearSavedUseCases()
   }
 
+  function changeSetting(group, key, value) {
+    const updated = { ...settings, [group]: { ...settings[group], [key]: value } }
+    setSettings(updated)
+    saveSettings(updated)
+  }
+
+  function resetSettings() {
+    setSettings(DEFAULT_SETTINGS)
+    clearSavedSettings()
+  }
+
   return (
     <div className="min-h-screen">
-      <Header activeTab={activeTab} onTabChange={setActiveTab} />
+      <Header
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        onOpenSettings={() => setIsSettingsOpen(true)}
+      />
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
         {activeTab === 'Assumptions' ? (
           <AssumptionsTab useCases={useCases} onChange={changeInput} onReset={resetInputs} />
         ) : (
-          <DashboardTab useCases={useCases} scenario={scenario} onScenarioChange={setScenario} />
+          <DashboardTab
+            useCases={useCases}
+            settings={settings}
+            view={view}
+            onViewChange={setView}
+            scenario={scenario}
+            onScenarioChange={setScenario}
+          />
         )}
       </main>
+      <SettingsDrawer
+        isOpen={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
+        settings={settings}
+        onChange={changeSetting}
+        onReset={resetSettings}
+      />
     </div>
   )
 }

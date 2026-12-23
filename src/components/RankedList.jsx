@@ -6,7 +6,7 @@ const COLUMNS =
   'grid grid-cols-[1.25rem_1fr_auto] items-center gap-x-4 gap-y-2 sm:grid-cols-[1.25rem_minmax(8rem,14rem)_4.5rem_1fr_4.5rem_5.5rem]'
 const HEADING = 'text-xs font-medium uppercase tracking-wider text-slate-400'
 
-export default function RankedList({ ranked }) {
+export default function RankedList({ ranked, onSelect }) {
   // The scale always includes zero, so negative bars can point left from it
   const values = ranked.map((item) => item.netValue)
   const lowest = Math.min(0, ...values)
@@ -16,7 +16,7 @@ export default function RankedList({ ranked }) {
   return (
     <Card>
       <h2 className="text-lg font-bold">Use cases ranked</h2>
-      <p className="mt-1 text-sm text-slate-400">By 3-year net benefit</p>
+      <p className="mt-1 text-sm text-slate-400">By 3-year net benefit. Select one to see its details.</p>
 
       <div aria-hidden="true" className={`${COLUMNS} mt-6 hidden border-b border-line pb-2 sm:grid ${HEADING}`}>
         <span />
@@ -33,10 +33,17 @@ export default function RankedList({ ranked }) {
           return (
             <li
               key={item.id}
-              className={`${COLUMNS} border-b border-line py-4 transition-colors last:border-0 hover:bg-white/[0.03]`}
+              className={`${COLUMNS} relative border-b border-line py-4 transition-colors last:border-0 hover:bg-white/[0.03]`}
             >
               <span className="text-sm text-slate-400">{i + 1}</span>
-              <span className="font-semibold">{item.name}</span>
+              {/* The button's invisible "after" layer covers the row, so all of it is clickable */}
+              <button
+                type="button"
+                onClick={() => onSelect(item.id)}
+                className="text-left font-semibold outline-none after:absolute after:inset-0 after:z-10 after:rounded focus-visible:after:outline-2 focus-visible:after:outline-benefit"
+              >
+                {item.name}
+              </button>
               <span className="text-right font-bold tabular-nums sm:text-left">
                 <span className="sr-only">Net benefit </span>
                 {formatMoney(item.netValue)}

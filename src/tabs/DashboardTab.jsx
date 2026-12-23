@@ -1,36 +1,79 @@
+import { useRef } from 'react'
 import KpiTile from '../components/KpiTile.jsx'
+import PillToggle from '../components/PillToggle.jsx'
 import RankedList from '../components/RankedList.jsx'
-import ScenarioToggle from '../components/ScenarioToggle.jsx'
 import ValueChart from '../components/ValueChart.jsx'
-import { DEFAULT_SCENARIOS, rankUseCases, summarisePortfolio } from '../lib/calc.js'
+import { DEFAULT_SCENARIOS, rankUseCases, summarise, summarisePortfolio } from '../lib/calc.js'
 import { formatMoney, formatNumber, formatPayback, formatRoi } from '../lib/format.js'
 
-export default function DashboardTab({ useCases, scenario, onScenarioChange }) {
-  const multipliers = DEFAULT_SCENARIOS[scenario]
-  const portfolio = summarisePortfolio(useCases, multipliers)
-  const ranked = rankUseCases(useCases, multipliers)
-  const resultColor = portfolio.netValue < 0 ? 'text-negative' : 'text-positive'
+const SCENARIOS = [
+  { key: 'worst', label: 'Worst' },
+  { key: 'base', label: 'Base' },
+  { key: 'best', label: 'Best' },
+]
+
+// view is 'portfolio' or the id of one use case
+export default function DashboardTab({
+  useCases,
+  settings,
+  view,
+  onViewChange,
+  scenario,
+  onScenarioChange,
+}) {
+  const heading = useRef(null)
+  const views = [
+    { key: 'portfolio', label: 'Portfolio' },
+    ...useCases.map(({ id, shortName }) => ({ key: id, label: shortName })),
+  ]
+
+  // Worst and Best can be edited in Settings. Base is fixed
+  const multipliers = scenario === 'base' ? DEFAULT_SCENARIOS.base : settings[scenario]
+  const { workingWeeks } = settings.time
+
+  // undefined when the view is the whole portfolio
+  const selected = useCases.find((useCase) => useCase.id === view)
+  const summary = selected
+    ? summarise(selected, multipliers, workingWeeks)
+    : summarisePortfolio(useCases, multipliers, workingWeeks)
+  const resultColor = summary.netValue < 0 ? 'text-negative' : 'text-positive'
+
+  function openFromList(id) {
+    onViewChange(id)
+    // The list is about to disappear, so go back up to the new heading
+    window.scrollTo({ top: 0 })
+    heading.current.focus({ preventScroll: true })
+  }
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
-          <p className="mt-1 text-slate-400">The business case across all use cases. Example data only.</p>
-        </div>
-        <ScenarioToggle scenario={scenario} onChange={onScenarioChange} />
+      <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
+      <p className="mt-1 text-slate-400">The business case for AI. Example data only.</p>
+
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+        <PillToggle label="View" options={views} selected={view} onChange={onViewChange} />
+        <PillToggle label="Scenario" options={SCENARIOS} selected={scenario} onChange={onScenarioChange} />
       </div>
 
-      <div className="mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
-        <KpiTile label="3-year net benefit" value={formatMoney(portfolio.netValue)} color={resultColor} />
-        <KpiTile label="3-year ROI" value={formatRoi(portfolio.roi)} color={resultColor} />
-        <KpiTile label="Payback" value={formatPayback(portfolio)} />
-        <KpiTile label="Year 2 hours saved" value={formatNumber(portfolio.hoursSaved[1])} />
+      <h2 ref={heading} tabIndex={-1} className="mt-8 text-xl font-bold tracking-tight outline-none">
+        {selected ? selected.name : 'All use cases'}
+      </h2>
+
+      <div className="mt-4 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+        <KpiTile label="3-year net benefit" value={formatMoney(summary.netValue)} color={resultColor} />
+        <KpiTile label="3-year ROI" value={formatRoi(summary.roi)} color={resultColor} />
+        <KpiTile label="Payback" value={formatPayback(summary)} />
+        <KpiTile label="Year 2 hours saved" value={formatNumber(summary.hoursSaved[1])} />
       </div>
 
       <div className="mt-6 grid gap-6">
-        <ValueChart summary={portfolio} />
-        <RankedList ranked={ranked} />
+        <ValueChart summary={summary} />
+        {!selected && (
+          <RankedList
+            ranked={rankUseCases(useCases, multipliers, workingWeeks)}
+            onSelect={openFromList}
+          />
+        )}
       </div>
     </>
   )

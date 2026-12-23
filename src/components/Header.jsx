@@ -1,6 +1,6 @@
 const TABS = ['Assumptions', 'Dashboard']
 
-export default function Header({ activeTab, onTabChange }) {
+export default function Header({ activeTab, onTabChange, onOpenSettings }) {
   return (
     <header className="sticky top-0 z-10 border-b border-line bg-page">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-10 px-4 sm:h-16 sm:flex-nowrap sm:px-6">
@@ -28,11 +28,12 @@ export default function Header({ activeTab, onTabChange }) {
           })}
         </nav>
 
-        {/* Does nothing yet: it will open the Settings drawer in a later step */}
         <button
           type="button"
-          aria-label="Settings (coming soon)"
-          title="Settings (coming soon)"
+          onClick={onOpenSettings}
+          aria-label="Settings"
+          aria-haspopup="dialog"
+          title="Settings"
           className="ml-auto rounded-lg p-2 text-slate-400 transition-colors hover:bg-card hover:text-white"
         >
           <GearIcon />

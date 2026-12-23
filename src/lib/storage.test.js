@@ -1,7 +1,14 @@
 import { describe, expect, test } from 'vitest'
 import { DEFAULT_SCENARIOS, summarise } from './calc.js'
-import { DEFAULT_USE_CASES } from './defaults.js'
-import { clearSavedUseCases, loadUseCases, saveUseCases } from './storage.js'
+import { DEFAULT_SETTINGS, DEFAULT_USE_CASES } from './defaults.js'
+import {
+  clearSavedSettings,
+  clearSavedUseCases,
+  loadSettings,
+  loadUseCases,
+  saveSettings,
+  saveUseCases,
+} from './storage.js'
 
 // A stand-in for the browser's localStorage. It returns "text" until something is saved
 function fakeStorage(text = null) {
@@ -66,5 +73,33 @@ describe('the default use cases tell a varied story', () => {
     paybacks(DEFAULT_SCENARIOS.base).forEach((months) => expect(months).toBeLessThanOrEqual(18))
     // null means it never pays back within 3 years
     expect(paybacks(DEFAULT_SCENARIOS.worst)).toEqual([18, 28, null])
+  })
+})
+
+describe('settings', () => {
+  test('start at the CLAUDE.md values', () => {
+    expect(loadSettings(fakeStorage())).toEqual({
+      worst: { hours: 0.7, adoption: 0.8, costs: 1.2 },
+      best: { hours: 1.2, adoption: 1.1, costs: 0.9 },
+      time: { workingWeeks: 46 },
+    })
+  })
+
+  test('a changed value is saved, loaded, then cleared', () => {
+    const storage = fakeStorage()
+    const changed = { ...DEFAULT_SETTINGS, time: { workingWeeks: 40 } }
+    saveSettings(changed, storage)
+    expect(loadSettings(storage)).toEqual(changed)
+    clearSavedSettings(storage)
+    expect(loadSettings(storage)).toEqual(DEFAULT_SETTINGS)
+  })
+
+  test('damaged or impossible values fall back to the defaults', () => {
+    expect(loadSettings(fakeStorage('not json'))).toEqual(DEFAULT_SETTINGS)
+    const saved = { worst: { hours: 0.5, costs: 99 }, best: null, time: { workingWeeks: 60 } }
+    expect(loadSettings(fakeStorage(JSON.stringify(saved)))).toEqual({
+      ...DEFAULT_SETTINGS,
+      worst: { ...DEFAULT_SETTINGS.worst, hours: 0.5 },
+    })
   })
 })

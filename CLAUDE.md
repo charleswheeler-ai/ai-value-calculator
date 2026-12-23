@@ -30,7 +30,7 @@ loadedHourlyCost ($), qualityBenefitPerYear ($), licencePerUserPerMonth ($),
 otherRunningCostPerYear ($), implementationCost ($, one-off)
 
 ## Maths (keep ALL of it in src/lib/calc.js, pure functions, no UI code)
-- WORKING_WEEKS = 46
+- WORKING_WEEKS = 46 (default, editable in Settings)
 - adoption Y1 = targetAdoption * year1Ramp; Y2 and Y3 = targetAdoption
 - hoursSaved(y) = people * hoursSavedPerWeek * WORKING_WEEKS * adoption(y)
 - labourSaving(y) = hoursSaved(y) * loadedHourlyCost

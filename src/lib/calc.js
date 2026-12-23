@@ -1,6 +1,7 @@
 // All the maths for the app. Pure functions only: numbers in, numbers out.
 // Percentages are fractions, so 80% is 0.8 (the same as Excel).
 
+// The default. It can be changed in Settings, so the functions below accept another value
 export const WORKING_WEEKS = 46
 
 export const DEFAULT_SCENARIOS = {
@@ -17,20 +18,20 @@ export function adoption(useCase, year) {
   return year === 1 ? useCase.targetAdoption * useCase.year1Ramp : useCase.targetAdoption
 }
 
-export function hoursSaved(useCase, year) {
-  return useCase.people * useCase.hoursSavedPerWeek * WORKING_WEEKS * adoption(useCase, year)
+export function hoursSaved(useCase, year, workingWeeks = WORKING_WEEKS) {
+  return useCase.people * useCase.hoursSavedPerWeek * workingWeeks * adoption(useCase, year)
 }
 
-export function labourSaving(useCase, year) {
-  return hoursSaved(useCase, year) * useCase.loadedHourlyCost
+export function labourSaving(useCase, year, workingWeeks = WORKING_WEEKS) {
+  return hoursSaved(useCase, year, workingWeeks) * useCase.loadedHourlyCost
 }
 
-export function benefit(useCase, year) {
+export function benefit(useCase, year, workingWeeks = WORKING_WEEKS) {
   // With no adoption there is no benefit (this also avoids dividing by zero)
   if (useCase.targetAdoption === 0) return 0
   const qualityBenefit =
     (useCase.qualityBenefitPerYear * adoption(useCase, year)) / useCase.targetAdoption
-  return labourSaving(useCase, year) + qualityBenefit
+  return labourSaving(useCase, year, workingWeeks) + qualityBenefit
 }
 
 // The same every year
@@ -39,9 +40,9 @@ export function runningCost(useCase) {
 }
 
 // Year 0 is the one-off implementation cost
-export function net(useCase, year) {
+export function net(useCase, year, workingWeeks = WORKING_WEEKS) {
   if (year === 0) return -useCase.implementationCost
-  return benefit(useCase, year) - runningCost(useCase)
+  return benefit(useCase, year, workingWeeks) - runningCost(useCase)
 }
 
 // ---------- Scenarios ----------
@@ -109,25 +110,41 @@ function buildSummary(implementationCost, benefits, runningCosts, hours) {
   }
 }
 
-export function summarise(useCase, scenario = DEFAULT_SCENARIOS.base) {
-  return summarisePortfolio([useCase], scenario)
+export function summarise(
+  useCase,
+  scenario = DEFAULT_SCENARIOS.base,
+  workingWeeks = WORKING_WEEKS,
+) {
+  return summarisePortfolio([useCase], scenario, workingWeeks)
 }
 
 // Adds up all the use cases first, then works out ROI and payback on the totals
-export function summarisePortfolio(useCases, scenario = DEFAULT_SCENARIOS.base) {
+export function summarisePortfolio(
+  useCases,
+  scenario = DEFAULT_SCENARIOS.base,
+  workingWeeks = WORKING_WEEKS,
+) {
   const adjusted = useCases.map((useCase) => applyScenario(useCase, scenario))
   const years = [1, 2, 3]
   return buildSummary(
     sum(adjusted.map((useCase) => useCase.implementationCost)),
-    years.map((year) => sum(adjusted.map((useCase) => benefit(useCase, year)))),
+    years.map((year) => sum(adjusted.map((useCase) => benefit(useCase, year, workingWeeks)))),
     years.map(() => sum(adjusted.map((useCase) => runningCost(useCase)))),
-    years.map((year) => sum(adjusted.map((useCase) => hoursSaved(useCase, year)))),
+    years.map((year) => sum(adjusted.map((useCase) => hoursSaved(useCase, year, workingWeeks)))),
   )
 }
 
 // Each use case with its results, highest 3-year net value first
-export function rankUseCases(useCases, scenario = DEFAULT_SCENARIOS.base) {
+export function rankUseCases(
+  useCases,
+  scenario = DEFAULT_SCENARIOS.base,
+  workingWeeks = WORKING_WEEKS,
+) {
   return useCases
-    .map((useCase) => ({ id: useCase.id, name: useCase.name, ...summarise(useCase, scenario) }))
+    .map((useCase) => ({
+      id: useCase.id,
+      name: useCase.name,
+      ...summarise(useCase, scenario, workingWeeks),
+    }))
     .sort((a, b) => b.netValue - a.netValue)
 }

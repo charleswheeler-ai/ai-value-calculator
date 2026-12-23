@@ -68,3 +68,50 @@
     outline-offset: 2px;
   }
 }
+
+/* Settings drawer: slides in from the right, and back out when closed */
+@layer components {
+  .drawer,
+  .drawer::backdrop {
+    transition:
+      translate 250ms ease-out,
+      opacity 250ms ease-out,
+      display 250ms allow-discrete,
+      overlay 250ms allow-discrete;
+  }
+
+  .drawer {
+    translate: 100% 0;
+  }
+
+  .drawer::backdrop {
+    background: rgb(0 0 0 / 0.35);
+    opacity: 0;
+  }
+
+  .drawer[open] {
+    translate: 0 0;
+  }
+
+  .drawer[open]::backdrop {
+    opacity: 1;
+  }
+
+  /* Where the slide begins when the drawer opens */
+  @starting-style {
+    .drawer[open] {
+      translate: 100% 0;
+    }
+
+    .drawer[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .drawer,
+    .drawer::backdrop {
+      transition: none;
+    }
+  }
+}

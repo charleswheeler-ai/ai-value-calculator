@@ -243,3 +243,21 @@ describe('rankUseCases', () => {
     expect(useCases[0].id).toBe('small')
   })
 })
+
+describe('a different number of working weeks (40 instead of 46)', () => {
+  test('hours, labour saving, benefit and net all follow', () => {
+    expect(hoursSaved(example, 2, 40)).toBeCloseTo(4800) // 50 x 3 x 40 x 80%
+    expect(labourSaving(example, 2, 40)).toBeCloseTo(288000) // x $60
+    expect(benefit(example, 2, 40)).toBeCloseTo(308000) // + $20,000
+    expect(net(example, 2, 40)).toBeCloseTo(285000) // - $23,000
+  })
+
+  test('so do the 3-year results', () => {
+    // Benefits 154,000 + 308,000 + 308,000 = 770,000, less costs of 109,000
+    const result = summarise(example, base, 40)
+    expect(result.hoursSaved[1]).toBeCloseTo(4800)
+    expect(result.netValue).toBeCloseTo(661000)
+    expect(summarisePortfolio([example], base, 40).netValue).toBeCloseTo(661000)
+    expect(rankUseCases([example], base, 40)[0].netValue).toBeCloseTo(661000)
+  })
+})
