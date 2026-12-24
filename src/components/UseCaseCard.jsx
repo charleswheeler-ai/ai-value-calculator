@@ -1,11 +1,12 @@
 import { INPUT_GROUPS } from '../lib/defaults.js'
-import { getDetails } from '../lib/useCases.js'
+import { getDetails, getHints } from '../lib/useCases.js'
 import Card from './Card.jsx'
 import InputField from './InputField.jsx'
 import UseCaseTitle from './UseCaseTitle.jsx'
 
 export default function UseCaseCard({ useCase, onChange, onRename, onDelete, canDelete }) {
   const { description } = getDetails(useCase)
+  const hints = getHints(useCase)
 
   return (
     <Card>
@@ -31,6 +32,7 @@ export default function UseCaseCard({ useCase, onChange, onRename, onDelete, can
                   field={field}
                   color={group.color}
                   value={useCase[field.key]}
+                  hint={hints[field.key]}
                   onChange={(value) => onChange(field.key, value)}
                 />
               ))}

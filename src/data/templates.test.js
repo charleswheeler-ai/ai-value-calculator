@@ -4,9 +4,10 @@ import { DEFAULT_USE_CASES, INPUT_FIELDS } from '../lib/defaults.js'
 import { MAX_NAME_LENGTH } from '../lib/useCases.js'
 import { TEMPLATES } from './templates.js'
 
-test('there are 8 templates, each with its own name', () => {
+test('there are 8 templates, each with its own name and id', () => {
   expect(TEMPLATES).toHaveLength(8)
   expect(new Set(TEMPLATES.map((template) => template.name)).size).toBe(8)
+  expect(new Set(TEMPLATES.map((template) => template.id)).size).toBe(8)
 })
 
 describe.each(TEMPLATES)('$name', (template) => {
@@ -14,6 +15,21 @@ describe.each(TEMPLATES)('$name', (template) => {
     expect(template.name.length).toBeLessThanOrEqual(MAX_NAME_LENGTH)
     expect(template.description).toBeTruthy()
     expect(template.why).toBeTruthy()
+  })
+
+  test('has the five hints, for real inputs, short enough for one line', () => {
+    expect(Object.keys(template.hints)).toEqual([
+      'people',
+      'hoursSavedPerWeek',
+      'qualityBenefitPerYear',
+      'otherRunningCostPerYear',
+      'implementationCost',
+    ])
+    for (const [key, hint] of Object.entries(template.hints)) {
+      expect(INPUT_FIELDS.map((field) => field.key)).toContain(key)
+      expect(hint).toBeTruthy()
+      expect(hint.length).toBeLessThanOrEqual(45)
+    }
   })
 
   test.each(INPUT_FIELDS)('$key is within reach of its slider', ({ key, sliderMax, percent }) => {

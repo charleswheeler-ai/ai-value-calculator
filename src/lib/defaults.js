@@ -6,6 +6,7 @@ import { DEFAULT_SCENARIOS, DISCOUNT_RATE, WORKING_WEEKS } from './calc.js'
 export const DEFAULT_USE_CASES = [
   {
     id: 'fpa',
+    templateId: 'fpa', // which template's hints to show, from src/data/templates.js
     name: 'FP&A and Reporting',
     shortName: 'FP&A',
     description: 'Variance analysis and commentary',
@@ -21,6 +22,7 @@ export const DEFAULT_USE_CASES = [
   },
   {
     id: 'claims',
+    templateId: 'claims',
     name: 'Claims triage',
     shortName: 'Claims',
     description: 'Sorting and prioritising incoming claims',
@@ -36,6 +38,7 @@ export const DEFAULT_USE_CASES = [
   },
   {
     id: 'contact-centre',
+    templateId: 'contact-centre',
     name: 'Contact centre agent assist',
     shortName: 'Contact centre',
     description: 'Live prompts and suggested answers',

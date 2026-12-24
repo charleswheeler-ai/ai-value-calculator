@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
+import { TEMPLATES } from '../data/templates.js'
 import { DEFAULT_USE_CASES, NEW_USE_CASE } from './defaults.js'
-import { addUseCase, getDetails, removeUseCase, renameUseCase } from './useCases.js'
+import { addUseCase, getDetails, getHints, removeUseCase, renameUseCase } from './useCases.js'
 
 const names = (useCases) => useCases.map((useCase) => useCase.name)
 const ids = (useCases) => useCases.map((useCase) => useCase.id)
@@ -63,6 +64,29 @@ describe('renameUseCase', () => {
     expect(rename('  Invoice   matching ')).toBe('Invoice matching')
     expect(rename('   ')).toBe('Claims triage')
     expect(rename('x'.repeat(60))).toBe('x'.repeat(40))
+  })
+})
+
+describe('getHints', () => {
+  const [fpa, claims, contactCentre] = DEFAULT_USE_CASES
+
+  test('the original three use the hints of their matching templates', () => {
+    expect(getHints(fpa).qualityBenefitPerYear).toBe('Fewer rework cycles on commentary')
+    expect(getHints(claims).qualityBenefitPerYear).toBe('Fewer claim errors and leakage')
+    expect(getHints(contactCentre).people).toBe('Agents taking calls')
+  })
+
+  test('every template passes its hints on, and a rename keeps them', () => {
+    for (const template of TEMPLATES) {
+      const list = addUseCase([], template)
+      expect(getHints(list[0])).toEqual(template.hints)
+      expect(getHints(renameUseCase(list, list[0].id, 'Renamed')[0])).toEqual(template.hints)
+    }
+  })
+
+  test('Blank and unknown templates have none', () => {
+    expect(getHints(addUseCase([])[0])).toEqual({})
+    expect(getHints({ templateId: 'no-such-template' })).toEqual({})
   })
 })
 

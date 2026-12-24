@@ -27,6 +27,7 @@ State lives in React and is saved to localStorage.
 Users can add, rename and delete use cases on the Assumptions tab (minimum 1, maximum 8).
 The rules are in src/lib/useCases.js. Reset brings back these three.
 "Add use case" offers Blank or a template from src/data/templates.js (fictional, illustrative numbers only).
+Every use case has the same inputs and maths. Templates only change the hint text shown under the inputs.
 
 ## Inputs per use case
 people, hoursSavedPerWeek, targetAdoption (%), year1Ramp (% of target reached in Year 1),

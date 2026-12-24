@@ -75,13 +75,20 @@ function readList(saved) {
     if (typeof id !== 'string' || !id || typeof name !== 'string' || !cleanName(name)) continue
     if (useCases.some((useCase) => useCase.id === id)) continue
     const original = DEFAULT_USE_CASES.find((useCase) => useCase.id === id) ?? NEW_USE_CASE
-    useCases.push({ ...mergeSaved(original, item, INPUT_FIELDS), id, name: cleanName(name) })
+    // Lists saved before hints existed have no templateId, so the original three use their own
+    const templateId = typeof item.templateId === 'string' ? item.templateId : original.templateId
+    useCases.push({
+      ...mergeSaved(original, item, INPUT_FIELDS),
+      id,
+      name: cleanName(name),
+      templateId,
+    })
   }
   return useCases.slice(0, MAX_USE_CASES)
 }
 
 export function saveUseCases(useCases, storage) {
-  const keys = ['id', 'name', ...INPUT_FIELDS.map((field) => field.key)]
+  const keys = ['id', 'name', 'templateId', ...INPUT_FIELDS.map((field) => field.key)]
   const list = useCases.map((useCase) =>
     Object.fromEntries(keys.map((key) => [key, useCase[key]])),
   )

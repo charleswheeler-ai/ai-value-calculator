@@ -2,8 +2,9 @@ import { useId, useRef, useState } from 'react'
 
 const round = (number, decimals) => Number(number.toFixed(decimals))
 
-// One input: a label, a number box with its unit, and a slider that stays in step
-export default function InputField({ field, color, value, onChange }) {
+// One input: a label, a number box with its unit, and a slider that stays in step.
+// hint is an optional line of help underneath
+export default function InputField({ field, color, value, onChange, hint }) {
   const id = useId()
   const [draft, setDraft] = useState(null) // the text being typed, or null when not typing
   const valueBeforeTyping = useRef(value)
@@ -45,7 +46,7 @@ export default function InputField({ field, color, value, onChange }) {
             type="text"
             inputMode="decimal"
             autoComplete="off"
-            aria-describedby={`${id}-unit`}
+            aria-describedby={hint ? `${id}-unit ${id}-hint` : `${id}-unit`}
             value={draft ?? shownText}
             onFocus={startTyping}
             onChange={handleTyping}
@@ -70,6 +71,11 @@ export default function InputField({ field, color, value, onChange }) {
         className="slider mt-1"
         style={{ '--slider-color': color, '--slider-fill': `${fill}%` }}
       />
+      {hint && (
+        <p id={`${id}-hint`} className="text-xs text-slate-400">
+          {hint}
+        </p>
+      )}
     </div>
   )
 }

@@ -65,6 +65,18 @@ describe('saving and loading', () => {
     expect(loadUseCases(storage)).toEqual(loaded)
   })
 
+  test('remembers which template a use case came from', () => {
+    const storage = fakeStorage()
+    saveUseCases(addUseCase(DEFAULT_USE_CASES, { ...NEW_USE_CASE, id: 'kyc', name: 'KYC' }), storage)
+    expect(loadUseCases(storage).map((u) => u.templateId)).toEqual(['fpa', 'claims', 'contact-centre', 'kyc'])
+  })
+
+  test('lists saved before hints existed: the original three still get theirs', () => {
+    const saved = [{ id: 'claims', name: 'Motor claims' }, { id: 'custom', name: 'Mine' }, { id: 'fpa', name: 'X', templateId: 5 }]
+    const loaded = loadUseCases(fakeStorage(JSON.stringify(saved)))
+    expect(loaded.map((u) => u.templateId)).toEqual(['claims', undefined, 'fpa'])
+  })
+
   test('skips damaged entries in a list, and never loads more than 8', () => {
     const good = { id: 'custom', name: 'Good', people: 5, hoursSavedPerWeek: 'x' }
     const saved = [null, 7, {}, { id: 'a' }, { id: 'b', name: '  ' }, good, { ...good, name: 'Repeat' }]

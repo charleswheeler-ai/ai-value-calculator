@@ -4,8 +4,11 @@
 // from any real company, client or benchmark. Replace them with your own before relying on them.
 //
 // Percentages are fractions, so 80% is 0.8. "why" is the "Why these numbers" note.
+// "hints" are the small lines under the inputs on the Assumptions tab. Any input can have one.
+// Saved use cases remember their template by its id, so don't change an id.
 export const TEMPLATES = [
   {
+    id: 'fpa',
     name: 'FP&A variance commentary',
     description: 'Drafts the monthly explanation of actuals against budget',
     why: 'A small team of well-paid analysts writing similar commentary every month, so adoption is high.',
@@ -18,8 +21,16 @@ export const TEMPLATES = [
     licencePerUserPerMonth: 40,
     otherRunningCostPerYear: 15000,
     implementationCost: 120000,
+    hints: {
+      people: 'Analysts who write commentary',
+      hoursSavedPerWeek: 'Less drafting and chasing of explanations',
+      qualityBenefitPerYear: 'Fewer rework cycles on commentary',
+      otherRunningCostPerYear: 'Support and finance data feeds',
+      implementationCost: 'Links to finance systems, and training',
+    },
   },
   {
+    id: 'claims',
     name: 'Claims triage',
     description: 'Sorts and prioritises incoming claims',
     why: 'Steady daily volume saves time, and quicker routing adds quality. Links to claims systems raise the set-up cost.',
@@ -32,8 +43,16 @@ export const TEMPLATES = [
     licencePerUserPerMonth: 60,
     otherRunningCostPerYear: 40000,
     implementationCost: 250000,
+    hints: {
+      people: 'Claims handlers',
+      hoursSavedPerWeek: 'Less reading and sorting of new claims',
+      qualityBenefitPerYear: 'Fewer claim errors and leakage',
+      otherRunningCostPerYear: 'Support and model monitoring',
+      implementationCost: 'Links to claims systems, and testing',
+    },
   },
   {
+    id: 'contact-centre',
     name: 'Contact centre agent assist',
     description: 'Gives agents live prompts and suggested answers',
     why: 'A large team at a lower hourly cost, each saving a little on every call. It must run live, so costs are higher.',
@@ -46,8 +65,16 @@ export const TEMPLATES = [
     licencePerUserPerMonth: 50,
     otherRunningCostPerYear: 80000,
     implementationCost: 320000,
+    hints: {
+      people: 'Agents taking calls',
+      hoursSavedPerWeek: 'Less searching and call wrap-up',
+      qualityBenefitPerYear: 'Fewer repeat calls and complaints',
+      otherRunningCostPerYear: 'Live transcription and support',
+      implementationCost: 'Links to phone and customer systems',
+    },
   },
   {
+    id: 'kyc',
     name: 'KYC document review',
     description: 'Pulls out and checks details from customer identity documents',
     why: 'Reading documents takes up much of the week, so hours saved are high. Audit and security needs add to the cost.',
@@ -60,8 +87,16 @@ export const TEMPLATES = [
     licencePerUserPerMonth: 70,
     otherRunningCostPerYear: 60000,
     implementationCost: 280000,
+    hints: {
+      people: 'Analysts who review documents',
+      hoursSavedPerWeek: 'Less reading and re-keying of documents',
+      qualityBenefitPerYear: 'Fewer missed checks and repeat requests',
+      otherRunningCostPerYear: 'Document scanning and audit records',
+      implementationCost: 'Links to onboarding systems, and security',
+    },
   },
   {
+    id: 'underwriting',
     name: 'Underwriting submission summary',
     description: 'Turns long broker submissions into a short risk summary',
     why: 'Underwriters cost more per hour, so each hour counts. The slow first year allows time to build trust.',
@@ -74,8 +109,16 @@ export const TEMPLATES = [
     licencePerUserPerMonth: 80,
     otherRunningCostPerYear: 45000,
     implementationCost: 220000,
+    hints: {
+      people: 'Underwriters and assistants',
+      hoursSavedPerWeek: 'Less reading of broker submissions',
+      qualityBenefitPerYear: 'Better risk selection and faster quotes',
+      otherRunningCostPerYear: 'Document processing and support',
+      implementationCost: 'Links to underwriting systems, and testing',
+    },
   },
   {
+    id: 'complaints',
     name: 'Complaints classification',
     description: 'Tags complaints by type and urgency, and sends them to the right team',
     why: 'A simple, well-defined task, so it is cheap to set up and quick to adopt. The team is fairly small.',
@@ -88,8 +131,16 @@ export const TEMPLATES = [
     licencePerUserPerMonth: 45,
     otherRunningCostPerYear: 20000,
     implementationCost: 90000,
+    hints: {
+      people: 'Complaints handlers',
+      hoursSavedPerWeek: 'Less reading, tagging and forwarding',
+      qualityBenefitPerYear: 'Fewer missed deadlines and wrong routes',
+      otherRunningCostPerYear: 'Support and accuracy checks',
+      implementationCost: 'Set-up of categories and routing',
+    },
   },
   {
+    id: 'policy-wording',
     name: 'Policy wording Q&A',
     description: 'Answers staff questions about what a policy covers',
     why: 'Many people save a little time each. Adoption is lower because the answers still need checking.',
@@ -102,8 +153,16 @@ export const TEMPLATES = [
     licencePerUserPerMonth: 35,
     otherRunningCostPerYear: 35000,
     implementationCost: 150000,
+    hints: {
+      people: 'Staff who look up policy wording',
+      hoursSavedPerWeek: 'Less searching through policy documents',
+      qualityBenefitPerYear: 'Fewer wrong or inconsistent answers',
+      otherRunningCostPerYear: 'Keeping the policy library up to date',
+      implementationCost: 'Loading and testing policy documents',
+    },
   },
   {
+    id: 'regulatory-change',
     name: 'Regulatory change monitoring',
     description: 'Tracks new rules and flags the ones that affect the business',
     why: 'A handful of specialists who read a lot, so few users but many hours saved. Missing less adds quality.',
@@ -116,5 +175,12 @@ export const TEMPLATES = [
     licencePerUserPerMonth: 90,
     otherRunningCostPerYear: 30000,
     implementationCost: 110000,
+    hints: {
+      people: 'Compliance specialists',
+      hoursSavedPerWeek: 'Less scanning of regulator updates',
+      qualityBenefitPerYear: 'Fewer missed or late rule changes',
+      otherRunningCostPerYear: 'Regulatory news feeds and support',
+      implementationCost: 'Set-up of sources and alerts',
+    },
   },
 ]
