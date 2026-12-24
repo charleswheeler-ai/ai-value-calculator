@@ -67,3 +67,4 @@ otherRunningCostPerYear ($), implementationCost ($, one-off)
 - Every function in calc.js has a test (Vitest) with numbers I can check in Excel.
 - Never invent extra features without asking.
 - Use the maths-check skill (.claude/skills/maths-check) whenever calc.js or any financial formula changes, or when I ask to check the maths. It only checks and reports.
+- Before every commit, run the reviewer subagent.
