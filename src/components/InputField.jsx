@@ -11,6 +11,7 @@ export default function InputField({ field, color, value, onChange, hint }) {
   const unit = useMoney().formatUnit(field)
   const [draft, setDraft] = useState(null) // the text being typed, or null when not typing
   const valueBeforeTyping = useRef(value)
+  const hasThousands = useRef(false) // true while the commas in the box are for thousands
 
   // Percentages are stored as 0.8 but shown as 80
   const shown = field.percent ? round(value * 100, 2) : value
@@ -23,14 +24,28 @@ export default function InputField({ field, color, value, onChange, hint }) {
 
   function startTyping() {
     valueBeforeTyping.current = value
+    hasThousands.current = shownText.includes(',')
     setDraft(shownText)
   }
 
   function handleTyping(event) {
-    const text = cleanTypedNumber(event.target.value)
+    let typed = event.target.value
+    // Boxes with a limit under 1,000 never need a thousands comma, so there 1,125 is 1.125
+    const isSmall = field.max < 1000
+    // A comma added after 1,200 may start a decimal, so 1,200, becomes 1200, and then 1200,50
+    if (/,.*,$/.test(typed)) {
+      if (!hasThousands.current) return // a second decimal comma, as in 2,5, is a slip
+      typed = `${typed.replaceAll(',', '')},`
+    }
+    // Deleting a digit from 75,000 leaves 75,00. It was a thousands comma, so that means 7,500, not 75
+    const isPaste = event.nativeEvent.inputType === 'insertFromPaste'
+    if (isPaste || !typed.includes(',') || typed.endsWith(',')) hasThousands.current = false
+    if (!isSmall && /[1-9]\d{0,2},\d{3}/.test(typed)) hasThousands.current = true
+    const comma = isSmall ? '.' : ''
+    const text = cleanTypedNumber(isSmall || hasThousands.current ? typed.replaceAll(',', comma) : typed)
     if (text === null) return // ignore letters and minus signs
-    // Keep the text exactly as typed, commas included, so the cursor doesn't jump
-    setDraft(event.target.value)
+    // Keep the text exactly as typed, commas included, so the cursor doesn't jump. Over the limit, show the limit
+    setDraft(Number(text) > field.max ? String(field.max) : typed)
     if (/\d/.test(text)) update(Number(text))
     else onChange(valueBeforeTyping.current) // an empty box goes back to the old number
   }

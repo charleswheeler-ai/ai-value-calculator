@@ -52,11 +52,18 @@ export function formatUnit({ unit, money }, currency = DEFAULT_CURRENCY) {
   return money ? `${CURRENCIES[currency]} ${unit}`.trim() : unit
 }
 
-// Reads what someone typed, ignoring symbols, commas and spaces. Returns null for letters
-// or minus signs, and '' for an empty box
+// Up to 2 digits after a single comma: 2,5 or 1.200,50. Or any number below 1, like 0,125 or ,125.
+// But 1,200 has 3 digits after it, so that comma is for thousands
+const DECIMAL_COMMA = /^(\d*(\.\d{3})*,\d{0,2}|0?,\d*)$/
+
+// Reads what someone typed, ignoring symbols, spaces and thousands commas. A decimal comma
+// becomes a point. Returns null for letters or minus signs, and '' for an empty box
 export function cleanTypedNumber(typed) {
   const symbols = Object.values(CURRENCIES).join('')
-  const text = typed.replace(new RegExp(`[${symbols},%\\s]`, 'g'), '')
+  const typedNumber = typed.replace(new RegExp(`[${symbols}%\\s]`, 'g'), '')
+  const text = DECIMAL_COMMA.test(typedNumber)
+    ? typedNumber.replaceAll('.', '').replace(',', '.')
+    : typedNumber.replaceAll(',', '')
   return /^\d*\.?\d*$/.test(text) ? text : null
 }
 
