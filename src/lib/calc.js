@@ -1,7 +1,7 @@
 // All the maths for the app. Pure functions only: numbers in, numbers out.
 // Percentages are fractions, so 80% is 0.8 (the same as Excel).
 
-// The default. It can be changed in Settings, so the functions below accept another value
+// The default. It can be changed in Settings, so the functions below accept a different number
 export const WORKING_WEEKS = 46
 
 export const DEFAULT_SCENARIOS = {
