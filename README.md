@@ -12,6 +12,10 @@ A dark, interactive dashboard that shows the business case for AI use cases: wha
 
 ![Dashboard showing $1.4M NPV, $1.9M 3-year net benefit, 125% ROI and 15-month payback, a yearly chart of benefits and costs, and the use cases ranked by value](docs/dashboard.png)
 
+**One use case**
+
+![Claims triage on the Dashboard, showing $494K NPV, $670K 3-year net benefit, 134% ROI and 16-month payback, a yearly chart of benefits and costs, and a chart ranking which inputs move the result most, led by target adoption](docs/use-case.png)
+
 **Assumptions**
 
 ![Assumptions tab with sliders, number boxes and hints for three example use cases, and a button to add more](docs/assumptions.png)
