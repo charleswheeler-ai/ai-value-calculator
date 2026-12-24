@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import TemplatePicker from '../components/TemplatePicker.jsx'
 import UseCaseCard from '../components/UseCaseCard.jsx'
 import { MAX_USE_CASES, MIN_USE_CASES } from '../lib/useCases.js'
 
@@ -6,6 +7,7 @@ const BUTTON =
   'rounded-lg border px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed'
 
 export default function AssumptionsTab({ useCases, onChange, onAdd, onRename, onDelete, onReset }) {
+  const [isPickerOpen, setIsPickerOpen] = useState(false)
   const heading = useRef(null)
   const list = useRef(null)
   const justAdded = useRef(false)
@@ -20,9 +22,10 @@ export default function AssumptionsTab({ useCases, onChange, onAdd, onRename, on
     card.querySelector('button').focus({ preventScroll: true })
   }, [useCases])
 
-  function handleAdd() {
+  function handleChoose(template) {
     justAdded.current = true
-    onAdd()
+    setIsPickerOpen(false)
+    onAdd(template)
   }
 
   function handleDelete(id) {
@@ -49,7 +52,8 @@ export default function AssumptionsTab({ useCases, onChange, onAdd, onRename, on
         <div className="flex flex-wrap gap-3">
           <button
             type="button"
-            onClick={handleAdd}
+            onClick={() => setIsPickerOpen(true)}
+            aria-haspopup="dialog"
             disabled={isFull}
             className={`${BUTTON} border-benefit/50 bg-benefit/25 text-blue-200 enabled:hover:border-benefit enabled:hover:text-white disabled:border-line disabled:bg-card disabled:text-slate-400`}
           >
@@ -77,6 +81,12 @@ export default function AssumptionsTab({ useCases, onChange, onAdd, onRename, on
           />
         ))}
       </div>
+
+      <TemplatePicker
+        isOpen={isPickerOpen}
+        onClose={() => setIsPickerOpen(false)}
+        onChoose={handleChoose}
+      />
     </>
   )
 }

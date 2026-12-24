@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { DEFAULT_USE_CASES } from './defaults.js'
+import { DEFAULT_USE_CASES, NEW_USE_CASE } from './defaults.js'
 import { addUseCase, getDetails, removeUseCase, renameUseCase } from './useCases.js'
 
 const names = (useCases) => useCases.map((useCase) => useCase.name)
@@ -19,6 +19,17 @@ describe('addUseCase', () => {
     list = addUseCase(removeUseCase(list, list[4].id))
     expect(new Set(ids(list)).size).toBe(6)
     expect(new Set(names(list)).size).toBe(6)
+  })
+
+  test('without a template it uses the general example numbers', () => {
+    expect(addUseCase([])).toEqual([{ ...NEW_USE_CASE, id: 'custom' }])
+  })
+
+  test('copies the name and numbers of a template, but not its description or note', () => {
+    const template = { ...NEW_USE_CASE, name: 'Claims triage', people: 77, description: 'D', why: 'W' }
+    const list = addUseCase(addUseCase(DEFAULT_USE_CASES, template), template)
+    expect(names(list).slice(3)).toEqual(['Claims triage 2', 'Claims triage 3'])
+    expect(list[3]).toEqual({ ...NEW_USE_CASE, id: 'custom', name: 'Claims triage 2', people: 77 })
   })
 
   test('stops at 8', () => {

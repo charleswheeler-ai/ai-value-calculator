@@ -67,7 +67,7 @@ export default function App() {
           <AssumptionsTab
             useCases={useCases}
             onChange={changeInput}
-            onAdd={() => updateUseCases(addUseCase(useCases))}
+            onAdd={(template) => updateUseCases(addUseCase(useCases, template))}
             onRename={(id, name) => updateUseCases(renameUseCase(useCases, id, name))}
             onDelete={(id) => updateUseCases(removeUseCase(useCases, id))}
             onReset={resetInputs}

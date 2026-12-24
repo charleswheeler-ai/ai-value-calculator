@@ -1,6 +1,6 @@
 // The rules for adding, removing and renaming use cases.
 // Each function returns a new list and leaves the original alone.
-import { DEFAULT_USE_CASES, NEW_USE_CASE } from './defaults.js'
+import { DEFAULT_USE_CASES, INPUT_FIELDS, NEW_USE_CASE } from './defaults.js'
 
 export const MIN_USE_CASES = 1
 export const MAX_USE_CASES = 8
@@ -13,11 +13,13 @@ function firstFree(text, separator, taken) {
   return candidate
 }
 
-export function addUseCase(useCases) {
+// Copies the template's name and numbers, but not its description or note
+export function addUseCase(useCases, template = NEW_USE_CASE) {
   if (useCases.length >= MAX_USE_CASES) return useCases
   const id = firstFree('custom', '-', useCases.map((useCase) => useCase.id))
-  const name = firstFree(NEW_USE_CASE.name, ' ', useCases.map((useCase) => useCase.name))
-  return [...useCases, { ...NEW_USE_CASE, id, name }]
+  const name = firstFree(template.name, ' ', useCases.map((useCase) => useCase.name))
+  const numbers = Object.fromEntries(INPUT_FIELDS.map(({ key }) => [key, template[key]]))
+  return [...useCases, { id, name, ...numbers }]
 }
 
 export function removeUseCase(useCases, id) {
