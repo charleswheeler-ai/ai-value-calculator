@@ -128,7 +128,18 @@ describe('settings', () => {
       best: { hours: 1.2, adoption: 1.1, costs: 0.9 },
       time: { workingWeeks: 46 },
       discounting: { discountRate: 0.1 },
+      display: { currency: 'USD' },
     })
+  })
+
+  test('the currency is saved, and anything unknown becomes USD', () => {
+    const load = (currency) => {
+      const storage = fakeStorage()
+      saveSettings({ ...DEFAULT_SETTINGS, display: { currency } }, storage)
+      return loadSettings(storage).display.currency
+    }
+    expect(['USD', 'GBP', 'EUR'].map(load)).toEqual(['USD', 'GBP', 'EUR'])
+    expect(['JPY', 'toString', 5, null].map(load)).toEqual(['USD', 'USD', 'USD', 'USD'])
   })
 
   test('the discount rate is saved, and must be between 0% and 25%', () => {
@@ -141,11 +152,12 @@ describe('settings', () => {
     expect([-0.01, 0.26, 'x'].map(load)).toEqual([0.1, 0.1, 0.1])
   })
 
-  test('settings saved before the discount rate existed still load, with 10%', () => {
+  test('settings saved before the discount rate and currency existed still load', () => {
     const old = { worst: { hours: 0.5, adoption: 0.8, costs: 1.2 }, best: DEFAULT_SETTINGS.best, time: { workingWeeks: 40 } }
     expect(loadSettings(fakeStorage(JSON.stringify(old)))).toEqual({
       ...old,
       discounting: { discountRate: 0.1 },
+      display: { currency: 'USD' },
     })
   })
 

@@ -1,6 +1,13 @@
 import { useEffect, useRef } from 'react'
 import { SETTINGS_GROUPS } from '../lib/defaults.js'
+import { CURRENCIES } from '../lib/format.js'
 import InputField from './InputField.jsx'
+import PillToggle from './PillToggle.jsx'
+
+const CURRENCY_OPTIONS = Object.entries(CURRENCIES).map(([code, symbol]) => ({
+  key: code,
+  label: `${code} (${symbol})`,
+}))
 
 export default function SettingsDrawer({ isOpen, onClose, settings, onChange, onReset }) {
   const dialog = useRef(null)
@@ -54,10 +61,7 @@ export default function SettingsDrawer({ isOpen, onClose, settings, onChange, on
 
           {SETTINGS_GROUPS.map((group) => (
             <fieldset key={group.key} className="min-w-0">
-              <legend className="flex w-full items-center gap-2 border-b border-line pb-2 text-xs font-medium uppercase tracking-wider text-slate-400">
-                <span className="size-2 rounded-full" style={{ backgroundColor: group.color }} />
-                {group.title}
-              </legend>
+              <GroupTitle color={group.color}>{group.title}</GroupTitle>
               <div className="mt-4 space-y-4">
                 {group.fields.map((field) => (
                   <InputField
@@ -71,6 +75,21 @@ export default function SettingsDrawer({ isOpen, onClose, settings, onChange, on
               </div>
             </fieldset>
           ))}
+
+          <fieldset className="min-w-0">
+            <GroupTitle color="var(--color-slate-300)">Currency</GroupTitle>
+            <div className="mt-4">
+              <PillToggle
+                label="Currency"
+                options={CURRENCY_OPTIONS}
+                selected={settings.display.currency}
+                onChange={(currency) => onChange('display', 'currency', currency)}
+              />
+              <p className="mt-3 text-xs text-slate-400">
+                Values are not converted. Enter assumptions in the chosen currency.
+              </p>
+            </div>
+          </fieldset>
         </div>
 
         <div className="border-t border-line px-6 py-4">
@@ -84,5 +103,14 @@ export default function SettingsDrawer({ isOpen, onClose, settings, onChange, on
         </div>
       </div>
     </dialog>
+  )
+}
+
+function GroupTitle({ color, children }) {
+  return (
+    <legend className="flex w-full items-center gap-2 border-b border-line pb-2 text-xs font-medium uppercase tracking-wider text-slate-400">
+      <span className="size-2 rounded-full" style={{ backgroundColor: color }} />
+      {children}
+    </legend>
   )
 }

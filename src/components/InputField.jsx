@@ -1,4 +1,6 @@
 import { useId, useRef, useState } from 'react'
+import { cleanTypedNumber } from '../lib/format.js'
+import { useMoney } from '../lib/useMoney.js'
 
 const round = (number, decimals) => Number(number.toFixed(decimals))
 
@@ -6,6 +8,7 @@ const round = (number, decimals) => Number(number.toFixed(decimals))
 // hint is an optional line of help underneath
 export default function InputField({ field, color, value, onChange, hint }) {
   const id = useId()
+  const unit = useMoney().formatUnit(field)
   const [draft, setDraft] = useState(null) // the text being typed, or null when not typing
   const valueBeforeTyping = useRef(value)
 
@@ -24,8 +27,8 @@ export default function InputField({ field, color, value, onChange, hint }) {
   }
 
   function handleTyping(event) {
-    const text = event.target.value.replace(/[$,%\s]/g, '')
-    if (!/^\d*\.?\d*$/.test(text)) return // ignore letters and minus signs
+    const text = cleanTypedNumber(event.target.value)
+    if (text === null) return // ignore letters and minus signs
     // Keep the text exactly as typed, commas included, so the cursor doesn't jump
     setDraft(event.target.value)
     if (/\d/.test(text)) update(Number(text))
@@ -55,14 +58,14 @@ export default function InputField({ field, color, value, onChange, hint }) {
             className="w-full min-w-0 bg-transparent py-1.5 pl-2.5 pr-2 text-right text-sm font-semibold tabular-nums outline-none"
           />
           <span id={`${id}-unit`} className="shrink-0 whitespace-nowrap text-xs text-slate-400">
-            {field.unit}
+            {unit}
           </span>
         </div>
       </div>
       <input
         type="range"
         aria-label={`${field.label} slider`}
-        aria-valuetext={`${shownText} ${field.unit}`}
+        aria-valuetext={`${shownText} ${unit}`}
         min={0}
         max={field.sliderMax}
         step={field.step}

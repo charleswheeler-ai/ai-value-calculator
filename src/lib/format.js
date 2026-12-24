@@ -1,4 +1,15 @@
 // Turns numbers into the short text shown on screen.
+//
+// All money goes through this file. Components should call useMoney() from useMoney.js,
+// which fills in the currency chosen in Settings.
+
+// Only the symbol changes. Values are never converted
+export const CURRENCIES = {
+  USD: '$',
+  GBP: '£',
+  EUR: '€',
+}
+export const DEFAULT_CURRENCY = 'USD'
 
 const UNITS = [
   { size: 1, letter: '' },
@@ -20,10 +31,33 @@ function shorten(positiveNumber, thousandsDecimals) {
   return `${round(unit).toLocaleString('en-US')}${unit.letter}`
 }
 
-// $1.2M, $340K, -$143K
-export function formatMoney(amount) {
-  const text = shorten(Math.abs(amount), 0)
-  return amount < 0 && text !== '0' ? `-$${text}` : `$${text}`
+// Puts the symbol in front, and the minus sign before it: -$143K. There is no "-$0"
+function addSymbol(amount, text, currency) {
+  const minus = amount < 0 && text !== '0' ? '-' : ''
+  return `${minus}${CURRENCIES[currency]}${text}`
+}
+
+// $1.2M, £340K, -€143K
+export function formatMoney(amount, currency = DEFAULT_CURRENCY) {
+  return addSymbol(amount, shorten(Math.abs(amount), 0), currency)
+}
+
+// To the nearest whole dollar, pound or euro: $343,120
+export function formatExactMoney(amount, currency = DEFAULT_CURRENCY) {
+  return addSymbol(amount, Math.round(Math.abs(amount)).toLocaleString('en-US'), currency)
+}
+
+// The unit beside an input. Money fields get the symbol: "£ / hr", "£". Others stay as they are
+export function formatUnit({ unit, money }, currency = DEFAULT_CURRENCY) {
+  return money ? `${CURRENCIES[currency]} ${unit}`.trim() : unit
+}
+
+// Reads what someone typed, ignoring symbols, commas and spaces. Returns null for letters
+// or minus signs, and '' for an empty box
+export function cleanTypedNumber(typed) {
+  const symbols = Object.values(CURRENCIES).join('')
+  const text = typed.replace(new RegExp(`[${symbols},%\\s]`, 'g'), '')
+  return /^\d*\.?\d*$/.test(text) ? text : null
 }
 
 // 22.4K

@@ -1,5 +1,43 @@
 import { expect, test } from 'vitest'
-import { formatMoney, formatNumber, formatPayback, formatRoi } from './format.js'
+import {
+  cleanTypedNumber,
+  formatExactMoney,
+  formatMoney,
+  formatNumber,
+  formatPayback,
+  formatRoi,
+  formatUnit,
+} from './format.js'
+
+test.each([
+  ['USD', '$1.2M', '-$143K', '$343,120', '-$1,234', '$0'],
+  ['GBP', '£1.2M', '-£143K', '£343,120', '-£1,234', '£0'],
+  ['EUR', '€1.2M', '-€143K', '€343,120', '-€1,234', '€0'],
+])('%s changes the symbol but not the value', (currency, big, negative, exact, exactNegative, zero) => {
+  expect(formatMoney(1234567, currency)).toBe(big)
+  expect(formatMoney(-142594, currency)).toBe(negative)
+  expect(formatExactMoney(343120.4, currency)).toBe(exact)
+  expect(formatExactMoney(-1234, currency)).toBe(exactNegative)
+  expect(formatExactMoney(-0.2, currency)).toBe(zero)
+})
+
+test('units: money fields get the symbol, others do not', () => {
+  expect(formatUnit({ unit: '/ hr', money: true }, 'GBP')).toBe('£ / hr')
+  expect(formatUnit({ unit: '', money: true }, 'EUR')).toBe('€')
+  expect(formatUnit({ unit: 'people' }, 'GBP')).toBe('people')
+})
+
+test.each([
+  ['$1,200', '1200'],
+  ['£1,200.50', '1200.50'],
+  ['€ 75', '75'],
+  ['80%', '80'],
+  ['', ''],
+  ['-5', null],
+  ['12x', null],
+])('typing "%s" is read as %s', (typed, text) => {
+  expect(cleanTypedNumber(typed)).toBe(text)
+})
 
 test.each([
   [0, '$0'],

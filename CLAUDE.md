@@ -17,7 +17,9 @@ State lives in React and is saved to localStorage.
 - Big bold numbers for KPIs, small grey uppercase labels.
 - Ranked horizontal bar lists like Solio "Teams to target".
 - Font: Inter. Rounded corners, subtle hover effects. No clutter.
-- Currency USD, formatted like $1.2M / $340K.
+- Money formatted like $1.2M / $340K. Currency is a setting: USD (default), GBP or EUR. It only changes
+  the symbol, never the values. Always format money with useMoney() (src/lib/useMoney.js) or the helpers
+  in src/lib/format.js. Never type a currency symbol in a component.
 
 ## Use cases (defaults)
 1. FP&A and Reporting: variance analysis and commentary

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Bar, BarChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { formatMoney } from '../lib/format.js'
+import { useMoney } from '../lib/useMoney.js'
 import Card from './Card.jsx'
 
 const LABELS = {
@@ -18,6 +18,7 @@ const NAME_TEXT = { fill: 'var(--color-slate-300)', fontSize: 13 }
 
 // items comes from sensitivity() in calc.js. Leave it out to show the "pick a use case" message
 export default function TornadoChart({ items, netValue }) {
+  const { formatMoney } = useMoney()
   // On phones the bars need the room, so the values only show when a row is tapped
   const [isNarrow, setIsNarrow] = useState(false)
 
@@ -78,7 +79,7 @@ export default function TornadoChart({ items, netValue }) {
             stackOffset="sign"
             margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
           >
-            {/* The padding leaves room for the dollar values at the ends of the bars */}
+            {/* The padding leaves room for the values at the ends of the bars */}
             <XAxis
               type="number"
               domain={[-edge, edge]}
@@ -154,7 +155,7 @@ function Title() {
   return <h2 className="text-lg font-bold">What moves the result most</h2>
 }
 
-// The dollar value just past the end of a bar. Recharts fills in the position and size
+// The value just past the end of a bar. Recharts fills in the position and size
 function EndValue({ x, y, width, height, index, value, isUpside = false, showMoney }) {
   const difference = Array.isArray(value) ? value[isUpside ? 1 : 0] : value
   if (index === undefined || !Math.round(difference)) return null
@@ -176,6 +177,7 @@ function EndValue({ x, y, width, height, index, value, isUpside = false, showMon
 
 // Recharts fills in "active" and "payload" when the mouse is over a row
 function ChartTooltip({ active, payload }) {
+  const { formatExactMoney } = useMoney()
   if (!active || !payload?.length) return null
   const row = payload[0].payload
 
@@ -189,13 +191,10 @@ function ChartTooltip({ active, payload }) {
         ].map(([label, result]) => (
           <li key={label} className="flex justify-between gap-6">
             <span className="text-slate-400">{label}</span>
-            <span className="font-bold tabular-nums">{exactMoney(result)}</span>
+            <span className="font-bold tabular-nums">{formatExactMoney(result)}</span>
           </li>
         ))}
       </ul>
     </div>
   )
 }
-
-const exactMoney = (amount) =>
-  amount.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })

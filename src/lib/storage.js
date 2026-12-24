@@ -6,6 +6,7 @@ import {
   NEW_USE_CASE,
   SETTINGS_GROUPS,
 } from './defaults.js'
+import { CURRENCIES } from './format.js'
 import { MAX_USE_CASES, cleanName } from './useCases.js'
 
 const USE_CASES_KEY = 'ai-value-calculator:use-cases'
@@ -103,12 +104,15 @@ export function clearSavedUseCases(storage) {
 
 export function loadSettings(storage) {
   const saved = read(SETTINGS_KEY, storage)
-  return Object.fromEntries(
+  const numbers = Object.fromEntries(
     SETTINGS_GROUPS.map(({ key, fields }) => [
       key,
       mergeSaved(DEFAULT_SETTINGS[key], saved?.[key], fields),
     ]),
   )
+  const currency = saved?.display?.currency
+  const isKnown = Object.keys(CURRENCIES).includes(currency)
+  return { ...numbers, display: isKnown ? { currency } : DEFAULT_SETTINGS.display }
 }
 
 export function saveSettings(settings, storage) {

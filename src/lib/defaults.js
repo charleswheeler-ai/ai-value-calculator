@@ -1,4 +1,5 @@
 import { DEFAULT_SCENARIOS, DISCOUNT_RATE, WORKING_WEEKS } from './calc.js'
+import { DEFAULT_CURRENCY } from './format.js'
 
 // The use cases and their starting values. All numbers are fictional.
 // Percentages are fractions, so 80% is 0.8 (this is what calc.js expects).
@@ -73,6 +74,7 @@ const BILLION = 1_000_000_000
 // How each input looks and behaves on screen.
 //   sliderMax: the far end of the slider    max: the most you can type in the box
 //   percent: shown as 80, stored as 0.8     whole: no decimals allowed
+//   money: the currency symbol goes in front of the unit
 export const INPUT_GROUPS = [
   {
     title: 'People & time',
@@ -88,17 +90,17 @@ export const INPUT_GROUPS = [
     title: 'Benefits',
     color: 'var(--color-benefit)',
     fields: [
-      { key: 'loadedHourlyCost', label: 'Loaded hourly cost', unit: '$ / hr', sliderMax: 200, step: 1, max: BILLION },
-      { key: 'qualityBenefitPerYear', label: 'Quality benefit', unit: '$ / yr', sliderMax: 500_000, step: 5000, max: BILLION },
+      { key: 'loadedHourlyCost', label: 'Loaded hourly cost', unit: '/ hr', money: true, sliderMax: 200, step: 1, max: BILLION },
+      { key: 'qualityBenefitPerYear', label: 'Quality benefit', unit: '/ yr', money: true, sliderMax: 500_000, step: 5000, max: BILLION },
     ],
   },
   {
     title: 'Costs',
     color: 'var(--color-cost)',
     fields: [
-      { key: 'licencePerUserPerMonth', label: 'Licence per user', unit: '$ / mo', sliderMax: 200, step: 1, max: BILLION },
-      { key: 'otherRunningCostPerYear', label: 'Other running costs', unit: '$ / yr', sliderMax: 500_000, step: 5000, max: BILLION },
-      { key: 'implementationCost', label: 'Implementation (one-off)', unit: '$', sliderMax: 1_000_000, step: 10_000, max: BILLION },
+      { key: 'licencePerUserPerMonth', label: 'Licence per user', unit: '/ mo', money: true, sliderMax: 200, step: 1, max: BILLION },
+      { key: 'otherRunningCostPerYear', label: 'Other running costs', unit: '/ yr', money: true, sliderMax: 500_000, step: 5000, max: BILLION },
+      { key: 'implementationCost', label: 'Implementation (one-off)', unit: '', money: true, sliderMax: 1_000_000, step: 10_000, max: BILLION },
     ],
   },
 ]
@@ -113,6 +115,7 @@ export const DEFAULT_SETTINGS = {
   best: DEFAULT_SCENARIOS.best,
   time: { workingWeeks: WORKING_WEEKS },
   discounting: { discountRate: DISCOUNT_RATE },
+  display: { currency: DEFAULT_CURRENCY }, // not in SETTINGS_GROUPS, as it isn't a number
 }
 
 const MULTIPLIER = { unit: '×', sliderMax: 2, step: 0.05, max: 5 }

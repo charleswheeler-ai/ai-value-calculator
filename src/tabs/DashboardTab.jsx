@@ -11,8 +11,9 @@ import {
   summarise,
   summarisePortfolio,
 } from '../lib/calc.js'
-import { formatMoney, formatNumber, formatPayback, formatRoi } from '../lib/format.js'
+import { formatNumber, formatPayback, formatRoi } from '../lib/format.js'
 import { getDetails } from '../lib/useCases.js'
+import { useMoney } from '../lib/useMoney.js'
 
 const SCENARIOS = [
   { key: 'worst', label: 'Worst' },
@@ -29,6 +30,7 @@ export default function DashboardTab({
   scenario,
   onScenarioChange,
 }) {
+  const { formatMoney } = useMoney()
   const heading = useRef(null)
   const views = [
     { key: 'portfolio', label: 'Portfolio' },

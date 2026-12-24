@@ -9,7 +9,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { formatMoney } from '../lib/format.js'
+import { useMoney } from '../lib/useMoney.js'
 import Card from './Card.jsx'
 
 const SERIES = [
@@ -21,6 +21,8 @@ const [BENEFITS, COSTS, CUMULATIVE] = SERIES
 const AXIS_TEXT = { fill: 'var(--color-slate-400)', fontSize: 12 }
 
 export default function ValueChart({ summary }) {
+  const { formatMoney } = useMoney()
+
   // Year 0 has no benefits, and its only cost is implementation
   const benefits = [0, ...summary.benefits]
   const costs = [summary.implementationCost, ...summary.runningCosts]
@@ -105,6 +107,7 @@ export default function ValueChart({ summary }) {
 
 // Recharts fills in "active" and "payload" when the mouse is over a year
 function ChartTooltip({ active, payload }) {
+  const { formatMoney } = useMoney()
   if (!active || !payload?.length) return null
   const row = payload[0].payload
 

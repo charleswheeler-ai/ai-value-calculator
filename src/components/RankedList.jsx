@@ -1,4 +1,5 @@
-import { formatMoney, formatPayback, formatRoi } from '../lib/format.js'
+import { formatPayback, formatRoi } from '../lib/format.js'
+import { useMoney } from '../lib/useMoney.js'
 import Card from './Card.jsx'
 import Icon from './Icon.jsx'
 
@@ -8,6 +9,8 @@ const COLUMNS =
 const HEADING = 'text-xs font-medium uppercase tracking-wider text-slate-400'
 
 export default function RankedList({ ranked, onSelect }) {
+  const { formatMoney } = useMoney()
+
   // The scale always includes zero, so negative bars can point left from it
   const values = ranked.map((item) => item.netValue)
   const lowest = Math.min(0, ...values)

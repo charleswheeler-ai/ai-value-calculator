@@ -23,7 +23,7 @@ A dark, interactive dashboard that shows the business case for AI use cases: wha
 - **Dashboard:** see NPV, 3-year net benefit, ROI, payback and hours saved, for the whole portfolio or one use case.
 - **Sensitivity:** see which inputs move a use case's result most when each one changes by 20%.
 - **Scenarios:** switch between Worst, Base and Best.
-- **Settings:** edit the scenario multipliers, working weeks per year and discount rate.
+- **Settings:** edit the scenario multipliers, working weeks per year and discount rate, and choose USD, GBP or EUR (symbol only, values are not converted).
 
 Your numbers are saved only in your own browser. There is no backend.
 

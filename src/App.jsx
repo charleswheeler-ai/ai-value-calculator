@@ -11,6 +11,7 @@ import {
   saveUseCases,
 } from './lib/storage.js'
 import { addUseCase, removeUseCase, renameUseCase } from './lib/useCases.js'
+import { CurrencyContext } from './lib/useMoney.js'
 import AssumptionsTab from './tabs/AssumptionsTab.jsx'
 import DashboardTab from './tabs/DashboardTab.jsx'
 
@@ -56,40 +57,42 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen">
-      <Header
-        activeTab={activeTab}
-        onTabChange={setActiveTab}
-        onOpenSettings={() => setIsSettingsOpen(true)}
-      />
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
-        {activeTab === 'Assumptions' ? (
-          <AssumptionsTab
-            useCases={useCases}
-            onChange={changeInput}
-            onAdd={(template) => updateUseCases(addUseCase(useCases, template))}
-            onRename={(id, name) => updateUseCases(renameUseCase(useCases, id, name))}
-            onDelete={(id) => updateUseCases(removeUseCase(useCases, id))}
-            onReset={resetInputs}
-          />
-        ) : (
-          <DashboardTab
-            useCases={useCases}
-            settings={settings}
-            view={view}
-            onViewChange={setView}
-            scenario={scenario}
-            onScenarioChange={setScenario}
-          />
-        )}
-      </main>
-      <SettingsDrawer
-        isOpen={isSettingsOpen}
-        onClose={() => setIsSettingsOpen(false)}
-        settings={settings}
-        onChange={changeSetting}
-        onReset={resetSettings}
-      />
-    </div>
+    <CurrencyContext value={settings.display.currency}>
+      <div className="min-h-screen">
+        <Header
+          activeTab={activeTab}
+          onTabChange={setActiveTab}
+          onOpenSettings={() => setIsSettingsOpen(true)}
+        />
+        <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
+          {activeTab === 'Assumptions' ? (
+            <AssumptionsTab
+              useCases={useCases}
+              onChange={changeInput}
+              onAdd={(template) => updateUseCases(addUseCase(useCases, template))}
+              onRename={(id, name) => updateUseCases(renameUseCase(useCases, id, name))}
+              onDelete={(id) => updateUseCases(removeUseCase(useCases, id))}
+              onReset={resetInputs}
+            />
+          ) : (
+            <DashboardTab
+              useCases={useCases}
+              settings={settings}
+              view={view}
+              onViewChange={setView}
+              scenario={scenario}
+              onScenarioChange={setScenario}
+            />
+          )}
+        </main>
+        <SettingsDrawer
+          isOpen={isSettingsOpen}
+          onClose={() => setIsSettingsOpen(false)}
+          settings={settings}
+          onChange={changeSetting}
+          onReset={resetSettings}
+        />
+      </div>
+    </CurrencyContext>
   )
 }
