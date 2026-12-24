@@ -83,6 +83,17 @@ describe('one use case, year by year', () => {
     expect(benefit({ ...example, targetAdoption: 0 }, 1)).toBe(0)
   })
 
+  test('benefit is 0 when there are no people, so only costs are left', () => {
+    const nobody = { ...example, people: 0 }
+    expect(benefit(nobody, 1)).toBe(0)
+    expect(benefit(nobody, 2)).toBe(0)
+    // Running cost 0 x $30 x 12 + $5,000 = $5,000 a year
+    const result = summarise(nobody)
+    expect(result.nets).toEqual([-40000, -5000, -5000, -5000])
+    expect(result.roi).toBe(-1) // (0 - 55,000) / 55,000 = -100%
+    expect(result.paybackMonths).toBeNull()
+  })
+
   test('runningCost: 50 x $30 x 12 + $5,000 = $23,000', () => {
     expect(runningCost(example)).toBeCloseTo(23000)
   })

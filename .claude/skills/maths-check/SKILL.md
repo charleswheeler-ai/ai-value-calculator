@@ -97,16 +97,15 @@ Expected:
 | Case | Nets, Year 0 to 3 | ROI | Payback on screen |
 |---|---|---|---|
 | Golden | -40,000 / 152,600 / 328,200 / 328,200 | 705.5% | 4 months |
-| Zero people | -40,000 / 5,000 / 15,000 / 15,000 | -9.1% | > 3 yrs |
+| Zero people | -40,000 / -5,000 / -5,000 / -5,000 | -100.0% | n/a |
 | Zero adoption | -40,000 / -23,000 / -23,000 / -23,000 | -100.0% | n/a |
 | Zero implementation | 0 / 152,600 / 328,200 / 328,200 | 1172.5% | 1 month |
 
 For every case, "all real numbers" and "screen clean" must both be `true`. That means no divide-by-zero and no NaN on screen.
 
-These are not failures:
+This is not a failure:
 
 - The screen rounds ROI to whole percentages, so 705.5% shows as 706%.
-- With zero people the quality benefit still counts, because the formula in `CLAUDE.md` doesn't depend on people.
 
 If the script can't run, for example because a function was renamed, report the check as failed and say why. Don't fix the code.
 
@@ -120,7 +119,7 @@ After the working, finish with one short table and a one-line verdict:
 | Golden nets, by hand | -40,000 / 152,600 / 328,200 / 328,200 | | |
 | Golden nets, code | -40,000 / 152,600 / 328,200 / 328,200 | | |
 | Golden 3-year ROI, by hand and code | 705.5% | | |
-| Zero people | -9.1%, no NaN | | |
+| Zero people | -100.0%, no NaN | | |
 | Zero adoption | -100.0%, no NaN | | |
 | Zero implementation | 1172.5%, no NaN | | |
 

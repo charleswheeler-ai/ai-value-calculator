@@ -36,6 +36,7 @@ otherRunningCostPerYear ($), implementationCost ($, one-off)
 - labourSaving(y) = hoursSaved(y) * loadedHourlyCost
 - benefit(y) = labourSaving(y) + qualityBenefitPerYear * adoption(y) / targetAdoption
   (in worst/best, that last targetAdoption is the original input, so quality moves with adoption)
+  If people = 0 or targetAdoption = 0, benefit = 0 (no users, no quality benefit)
 - runningCost(y) = people * licencePerUserPerMonth * 12 + otherRunningCostPerYear
 - net(y) = benefit(y) - runningCost(y); Year 0 = -implementationCost
 - 3-yr ROI = (sum benefits Y1-3 - sum costs incl. implementation) / sum costs

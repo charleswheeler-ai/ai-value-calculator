@@ -27,8 +27,8 @@ export function labourSaving(useCase, year, workingWeeks = WORKING_WEEKS) {
 }
 
 export function benefit(useCase, year, workingWeeks = WORKING_WEEKS) {
-  // With no adoption there is no benefit (this also avoids dividing by zero)
-  if (useCase.targetAdoption === 0) return 0
+  // No users or no adoption means no benefit (this also avoids dividing by zero)
+  if (useCase.people === 0 || useCase.targetAdoption === 0) return 0
   const qualityBenefit =
     (useCase.qualityBenefitPerYear * adoption(useCase, year)) / useCase.targetAdoption
   return labourSaving(useCase, year, workingWeeks) + qualityBenefit
