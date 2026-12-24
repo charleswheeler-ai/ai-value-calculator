@@ -1,5 +1,12 @@
 // Remembers the inputs and settings in this browser, using localStorage.
-import { DEFAULT_SETTINGS, DEFAULT_USE_CASES, INPUT_FIELDS, SETTINGS_GROUPS } from './defaults.js'
+import {
+  DEFAULT_SETTINGS,
+  DEFAULT_USE_CASES,
+  INPUT_FIELDS,
+  NEW_USE_CASE,
+  SETTINGS_GROUPS,
+} from './defaults.js'
+import { MAX_USE_CASES, cleanName } from './useCases.js'
 
 const USE_CASES_KEY = 'ai-value-calculator:use-cases'
 const SETTINGS_KEY = 'ai-value-calculator:settings'
@@ -46,20 +53,39 @@ function mergeSaved(defaults, saved, fields) {
 
 // ---------- Assumptions ----------
 
+// There are two saved formats:
+//   v1:  { fpa: { people: 25, ... }, claims: { ... } }   the original three, numbers only
+//   now: [{ id: 'fpa', name: '...', people: 25, ... }]   any list, with names
 export function loadUseCases(storage) {
   const saved = read(USE_CASES_KEY, storage)
+
+  if (Array.isArray(saved)) {
+    const useCases = readList(saved)
+    return useCases.length > 0 ? useCases : DEFAULT_USE_CASES
+  }
+
   return DEFAULT_USE_CASES.map((useCase) => mergeSaved(useCase, saved?.[useCase.id], INPUT_FIELDS))
 }
 
-// Saves only the numbers. Names and descriptions always come from defaults.js
+// Skips anything without an id and a name, and any repeated id
+function readList(saved) {
+  const useCases = []
+  for (const item of saved) {
+    const { id, name } = item ?? {}
+    if (typeof id !== 'string' || !id || typeof name !== 'string' || !cleanName(name)) continue
+    if (useCases.some((useCase) => useCase.id === id)) continue
+    const original = DEFAULT_USE_CASES.find((useCase) => useCase.id === id) ?? NEW_USE_CASE
+    useCases.push({ ...mergeSaved(original, item, INPUT_FIELDS), id, name: cleanName(name) })
+  }
+  return useCases.slice(0, MAX_USE_CASES)
+}
+
 export function saveUseCases(useCases, storage) {
-  const numbers = Object.fromEntries(
-    useCases.map((useCase) => [
-      useCase.id,
-      Object.fromEntries(INPUT_FIELDS.map(({ key }) => [key, useCase[key]])),
-    ]),
+  const keys = ['id', 'name', ...INPUT_FIELDS.map((field) => field.key)]
+  const list = useCases.map((useCase) =>
+    Object.fromEntries(keys.map((key) => [key, useCase[key]])),
   )
-  write(USE_CASES_KEY, numbers, storage)
+  write(USE_CASES_KEY, list, storage)
 }
 
 export function clearSavedUseCases(storage) {

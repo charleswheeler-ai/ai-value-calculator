@@ -1,5 +1,6 @@
 import { formatMoney, formatPayback, formatRoi } from '../lib/format.js'
 import Card from './Card.jsx'
+import Icon from './Icon.jsx'
 
 // On phones ROI and payback drop below the bar. From "sm" up, it's one row of columns
 const COLUMNS =
@@ -44,7 +45,7 @@ export default function RankedList({ ranked, onSelect }) {
               <button
                 type="button"
                 onClick={() => onSelect(item.id)}
-                className="text-left font-semibold outline-none after:absolute after:inset-0 after:z-10 after:rounded focus-visible:after:outline-2 focus-visible:after:outline-benefit"
+                className="text-left font-semibold wrap-anywhere outline-none after:absolute after:inset-0 after:z-10 after:rounded focus-visible:after:outline-2 focus-visible:after:outline-benefit"
               >
                 {item.name}
               </button>
@@ -85,22 +86,5 @@ export default function RankedList({ ranked, onSelect }) {
         })}
       </ol>
     </Card>
-  )
-}
-
-function Icon({ path, className }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className={className}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d={path} />
-    </svg>
   )
 }

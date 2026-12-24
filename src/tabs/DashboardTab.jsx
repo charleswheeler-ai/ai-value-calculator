@@ -5,6 +5,7 @@ import RankedList from '../components/RankedList.jsx'
 import ValueChart from '../components/ValueChart.jsx'
 import { DEFAULT_SCENARIOS, rankUseCases, summarise, summarisePortfolio } from '../lib/calc.js'
 import { formatMoney, formatNumber, formatPayback, formatRoi } from '../lib/format.js'
+import { getDetails } from '../lib/useCases.js'
 
 const SCENARIOS = [
   { key: 'worst', label: 'Worst' },
@@ -24,7 +25,7 @@ export default function DashboardTab({
   const heading = useRef(null)
   const views = [
     { key: 'portfolio', label: 'Portfolio' },
-    ...useCases.map(({ id, shortName }) => ({ key: id, label: shortName })),
+    ...useCases.map((useCase) => ({ key: useCase.id, label: getDetails(useCase).shortName })),
   ]
 
   // Worst and Best can be edited in Settings. Base is fixed
@@ -55,7 +56,7 @@ export default function DashboardTab({
         <PillToggle label="Scenario" options={SCENARIOS} selected={scenario} onChange={onScenarioChange} />
       </div>
 
-      <h2 ref={heading} tabIndex={-1} className="mt-8 text-xl font-bold tracking-tight outline-none">
+      <h2 ref={heading} tabIndex={-1} className="mt-8 text-xl font-bold tracking-tight outline-none wrap-anywhere">
         {selected ? selected.name : 'All use cases'}
       </h2>
 

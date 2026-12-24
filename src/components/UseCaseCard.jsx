@@ -1,12 +1,21 @@
 import { INPUT_GROUPS } from '../lib/defaults.js'
+import { getDetails } from '../lib/useCases.js'
 import Card from './Card.jsx'
 import InputField from './InputField.jsx'
+import UseCaseTitle from './UseCaseTitle.jsx'
 
-export default function UseCaseCard({ useCase, onChange }) {
+export default function UseCaseCard({ useCase, onChange, onRename, onDelete, canDelete }) {
+  const { description } = getDetails(useCase)
+
   return (
     <Card>
-      <h2 className="text-lg font-bold">{useCase.name}</h2>
-      <p className="mt-1 text-sm text-slate-400">{useCase.description}</p>
+      <UseCaseTitle
+        name={useCase.name}
+        onRename={onRename}
+        onDelete={onDelete}
+        canDelete={canDelete}
+      />
+      {description && <p className="mt-1 text-sm text-slate-400">{description}</p>}
 
       <div className="mt-6 grid gap-8 lg:grid-cols-3 xl:grid-cols-1">
         {INPUT_GROUPS.map((group) => (

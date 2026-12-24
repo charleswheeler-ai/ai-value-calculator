@@ -16,6 +16,7 @@ import {
   summarisePortfolio,
   threeYearRoi,
 } from './calc.js'
+import { DEFAULT_USE_CASES, NEW_USE_CASE } from './defaults.js'
 
 // The main example. The sums in the comments can be typed straight into Excel.
 const example = {
@@ -233,6 +234,33 @@ describe('summarisePortfolio', () => {
     expect(result.netValue).toBeCloseTo(788600)
     expect(result.roi).toBeCloseTo(3.438, 3)
     expect(result.paybackMonths).toBe(10)
+  })
+})
+
+describe('portfolio totals with 1, 3 and 4 use cases (Base)', () => {
+  // Each use case on its own:  benefits     costs
+  //   FP&A                      815,000     201,000
+  //   Claims                  1,169,400     499,600
+  //   Contact centre          1,466,400     830,000
+  //   New use case              583,000     237,600
+  const one = DEFAULT_USE_CASES.slice(0, 1)
+  const three = DEFAULT_USE_CASES
+  const four = [...DEFAULT_USE_CASES, { ...NEW_USE_CASE, id: 'custom' }]
+
+  test.each([
+    // how many, use cases, benefits, costs, net benefit, ROI, payback month
+    [1, one, 815000, 201000, 614000, 3.055, 11],
+    [3, three, 3450800, 1530600, 1920200, 1.255, 15],
+    [4, four, 4033800, 1768200, 2265600, 1.281, 15],
+  ])('%i', (count, useCases, benefits, costs, netValue, roi, payback) => {
+    expect(useCases).toHaveLength(count)
+    const result = summarisePortfolio(useCases)
+    expect(result.totalBenefits).toBeCloseTo(benefits)
+    expect(result.totalCosts).toBeCloseTo(costs)
+    expect(result.netValue).toBeCloseTo(netValue)
+    expect(result.roi).toBeCloseTo(roi, 3)
+    expect(result.paybackMonths).toBe(payback)
+    expect(rankUseCases(useCases)).toHaveLength(count)
   })
 })
 

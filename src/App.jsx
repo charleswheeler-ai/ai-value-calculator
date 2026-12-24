@@ -10,6 +10,7 @@ import {
   saveSettings,
   saveUseCases,
 } from './lib/storage.js'
+import { addUseCase, removeUseCase, renameUseCase } from './lib/useCases.js'
 import AssumptionsTab from './tabs/AssumptionsTab.jsx'
 import DashboardTab from './tabs/DashboardTab.jsx'
 
@@ -21,16 +22,25 @@ export default function App() {
   const [settings, setSettings] = useState(() => loadSettings())
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
 
-  function changeInput(id, key, value) {
-    const updated = useCases.map((useCase) =>
-      useCase.id === id ? { ...useCase, [key]: value } : useCase,
-    )
+  function showUseCases(updated) {
     setUseCases(updated)
+    // If the Dashboard was on a use case that has gone, go back to the portfolio
+    if (!updated.some((useCase) => useCase.id === view)) setView('portfolio')
+  }
+
+  function updateUseCases(updated) {
+    showUseCases(updated)
     saveUseCases(updated)
   }
 
+  function changeInput(id, key, value) {
+    updateUseCases(
+      useCases.map((useCase) => (useCase.id === id ? { ...useCase, [key]: value } : useCase)),
+    )
+  }
+
   function resetInputs() {
-    setUseCases(DEFAULT_USE_CASES)
+    showUseCases(DEFAULT_USE_CASES)
     clearSavedUseCases()
   }
 
@@ -54,7 +64,14 @@ export default function App() {
       />
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
         {activeTab === 'Assumptions' ? (
-          <AssumptionsTab useCases={useCases} onChange={changeInput} onReset={resetInputs} />
+          <AssumptionsTab
+            useCases={useCases}
+            onChange={changeInput}
+            onAdd={() => updateUseCases(addUseCase(useCases))}
+            onRename={(id, name) => updateUseCases(renameUseCase(useCases, id, name))}
+            onDelete={(id) => updateUseCases(removeUseCase(useCases, id))}
+            onReset={resetInputs}
+          />
         ) : (
           <DashboardTab
             useCases={useCases}

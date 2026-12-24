@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { DEFAULT_SCENARIOS, summarise } from './calc.js'
-import { DEFAULT_SETTINGS, DEFAULT_USE_CASES } from './defaults.js'
+import { DEFAULT_SETTINGS, DEFAULT_USE_CASES, NEW_USE_CASE } from './defaults.js'
 import {
   clearSavedSettings,
   clearSavedUseCases,
@@ -9,6 +9,7 @@ import {
   saveSettings,
   saveUseCases,
 } from './storage.js'
+import { addUseCase, removeUseCase, renameUseCase } from './useCases.js'
 
 // A stand-in for the browser's localStorage. It returns "text" until something is saved
 function fakeStorage(text = null) {
@@ -41,6 +42,38 @@ describe('saving and loading', () => {
     const saved = { fpa: { people: 30, hoursSavedPerWeek: -1, targetAdoption: 80, year1Ramp: 'x' } }
     const [fpa] = loadUseCases(fakeStorage(JSON.stringify(saved)))
     expect(fpa).toEqual({ ...DEFAULT_USE_CASES[0], people: 30 })
+  })
+
+  test('a list with added, renamed and removed use cases is saved and loaded', () => {
+    const storage = fakeStorage()
+    let list = removeUseCase(addUseCase(DEFAULT_USE_CASES), 'contact-centre')
+    list = renameUseCase(list, 'claims', 'Invoice matching')
+    saveUseCases(list, storage)
+    expect(loadUseCases(storage)).toEqual(list)
+  })
+
+  test('data saved by v1 still loads, and survives being saved in the new format', () => {
+    // Exactly what v1.0 stored: no names, and one entry per original use case
+    const v1 =
+      '{"fpa":{"people":13,"hoursSavedPerWeek":2.75,"targetAdoption":0.57,"year1Ramp":0.5,"loadedHourlyCost":75,"qualityBenefitPerYear":50000,"licencePerUserPerMonth":40,"otherRunningCostPerYear":15000,"implementationCost":2500000},"claims":{"people":77,"hoursSavedPerWeek":4,"targetAdoption":0.7,"year1Ramp":0.5,"loadedHourlyCost":45,"qualityBenefitPerYear":120000,"licencePerUserPerMonth":60,"otherRunningCostPerYear":40000,"implementationCost":250000},"contact-centre":{"people":150,"hoursSavedPerWeek":2.5,"targetAdoption":0.75,"year1Ramp":0.6,"loadedHourlyCost":32,"qualityBenefitPerYear":150000,"licencePerUserPerMonth":50,"otherRunningCostPerYear":80000,"implementationCost":320000}}'
+    const storage = fakeStorage(v1)
+    const loaded = loadUseCases(storage)
+    expect(loaded.map((u) => u.name)).toEqual(DEFAULT_USE_CASES.map((u) => u.name))
+    expect(loaded[0]).toMatchObject({ people: 13, targetAdoption: 0.57, implementationCost: 2500000 })
+    expect(loaded[1].people).toBe(77)
+    saveUseCases(loaded, storage)
+    expect(loadUseCases(storage)).toEqual(loaded)
+  })
+
+  test('skips damaged entries in a list, and never loads more than 8', () => {
+    const good = { id: 'custom', name: 'Good', people: 5, hoursSavedPerWeek: 'x' }
+    const saved = [null, 7, {}, { id: 'a' }, { id: 'b', name: '  ' }, good, { ...good, name: 'Repeat' }]
+    const loaded = loadUseCases(fakeStorage(JSON.stringify(saved)))
+    expect(loaded).toEqual([{ ...NEW_USE_CASE, id: 'custom', name: 'Good', people: 5 }])
+
+    const many = Array.from({ length: 12 }, (_, i) => ({ id: `u${i}`, name: `Use case ${i}` }))
+    expect(loadUseCases(fakeStorage(JSON.stringify(many)))).toHaveLength(8)
+    expect(loadUseCases(fakeStorage('[null]'))).toEqual(DEFAULT_USE_CASES)
   })
 
   test('does not crash when the browser blocks storage', () => {

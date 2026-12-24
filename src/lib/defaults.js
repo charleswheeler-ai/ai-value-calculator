@@ -51,6 +51,20 @@ export const DEFAULT_USE_CASES = [
   },
 ]
 
+// What "Add use case" starts from. useCases.js gives each new one its own id
+export const NEW_USE_CASE = {
+  name: 'New use case',
+  people: 40,
+  hoursSavedPerWeek: 3,
+  targetAdoption: 0.7,
+  year1Ramp: 0.5,
+  loadedHourlyCost: 50,
+  qualityBenefitPerYear: 40000,
+  licencePerUserPerMonth: 40,
+  otherRunningCostPerYear: 20000,
+  implementationCost: 120000,
+}
+
 const BILLION = 1_000_000_000
 
 // How each input looks and behaves on screen.
