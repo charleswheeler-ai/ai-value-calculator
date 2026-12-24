@@ -20,6 +20,8 @@ State lives in React and is saved to localStorage.
 - Money formatted like $1.2M / $340K. Currency is a setting: USD (default), GBP or EUR. It only changes
   the symbol, never the values. Always format money with useMoney() (src/lib/useMoney.js) or the helpers
   in src/lib/format.js. Never type a currency symbol in a component.
+- Dashboard has Export CSV (src/lib/csv.js, plain numbers) and Print / PDF (print styles in src/index.css,
+  one A4 landscape page, dark on white). New Dashboard items must also fit on the printed page.
 
 ## Use cases (defaults)
 1. FP&A and Reporting: variance analysis and commentary

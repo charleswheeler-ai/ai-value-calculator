@@ -10,6 +10,7 @@ import {
   YAxis,
 } from 'recharts'
 import { useMoney } from '../lib/useMoney.js'
+import { PRINT_CHART_WIDTH, usePrinting } from '../lib/usePrinting.js'
 import Card from './Card.jsx'
 
 const SERIES = [
@@ -22,6 +23,7 @@ const AXIS_TEXT = { fill: 'var(--color-slate-400)', fontSize: 12 }
 
 export default function ValueChart({ summary }) {
   const { formatMoney } = useMoney()
+  const isPrinting = usePrinting()
 
   // Year 0 has no benefits, and its only cost is implementation
   const benefits = [0, ...summary.benefits]
@@ -37,8 +39,8 @@ export default function ValueChart({ summary }) {
     <Card>
       <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-3">
         <div>
-          <h2 className="text-lg font-bold">Benefits vs costs</h2>
-          <p className="mt-1 text-sm text-slate-400">
+          <h2 className="text-lg font-bold print:text-sm">Benefits vs costs</h2>
+          <p className="mt-1 text-sm text-slate-400 print:mt-0 print:text-xs">
             Year 0 is the one-off implementation cost
           </p>
         </div>
@@ -55,23 +57,26 @@ export default function ValueChart({ summary }) {
         </ul>
       </div>
 
-      <div className="mt-6 h-80">
-        <ResponsiveContainer width="100%" height="100%">
+      <div className="mt-6 h-80 print:mt-1 print:h-auto">
+        <ResponsiveContainer
+          width={isPrinting ? PRINT_CHART_WIDTH : '100%'}
+          height={isPrinting ? 160 : '100%'}
+        >
           <ComposedChart data={rows} barGap={2} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
             <CartesianGrid vertical={false} stroke="var(--color-line)" />
             <XAxis dataKey="year" tick={AXIS_TEXT} tickLine={false} axisLine={false} tickMargin={10} />
             <YAxis tick={AXIS_TEXT} tickLine={false} axisLine={false} tickFormatter={formatMoney} width={60} />
             <ReferenceLine y={0} stroke="var(--color-slate-500)" />
             <Tooltip content={<ChartTooltip />} cursor={{ stroke: 'var(--color-slate-600)' }} />
-            <Bar dataKey="benefits" fill={BENEFITS.color} maxBarSize={32} radius={[4, 4, 0, 0]} animationDuration={400} />
-            <Bar dataKey="costs" fill={COSTS.color} maxBarSize={32} radius={[4, 4, 0, 0]} animationDuration={400} />
+            <Bar dataKey="benefits" fill={BENEFITS.color} maxBarSize={32} radius={[4, 4, 0, 0]} isAnimationActive={!isPrinting} animationDuration={400} />
+            <Bar dataKey="costs" fill={COSTS.color} maxBarSize={32} radius={[4, 4, 0, 0]} isAnimationActive={!isPrinting} animationDuration={400} />
             <Line
               dataKey="cumulative"
               stroke={CUMULATIVE.color}
               strokeWidth={2}
               dot={{ r: 5, fill: CUMULATIVE.color, stroke: 'var(--color-card)', strokeWidth: 2 }}
               activeDot={{ r: 6, fill: CUMULATIVE.color, stroke: 'var(--color-card)', strokeWidth: 2 }}
-              animationDuration={400}
+              isAnimationActive={!isPrinting} animationDuration={400}
             />
           </ComposedChart>
         </ResponsiveContainer>

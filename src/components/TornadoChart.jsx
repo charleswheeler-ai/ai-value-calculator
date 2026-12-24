@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Bar, BarChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useMoney } from '../lib/useMoney.js'
+import { PRINT_CHART_WIDTH, usePrinting } from '../lib/usePrinting.js'
 import Card from './Card.jsx'
 
 const LABELS = {
@@ -19,17 +20,21 @@ const NAME_TEXT = { fill: 'var(--color-slate-300)', fontSize: 13 }
 // items comes from sensitivity() in calc.js. Leave it out to show the "pick a use case" message
 export default function TornadoChart({ items, netValue }) {
   const { formatMoney } = useMoney()
+  const isPrinting = usePrinting()
   // On phones the bars need the room, so the values only show when a row is tapped
-  const [isNarrow, setIsNarrow] = useState(false)
+  const [isSmallScreen, setIsSmallScreen] = useState(false)
+  const isNarrow = isSmallScreen && !isPrinting
 
   if (!items) {
     return (
-      <Card>
-        <Title />
-        <p className="mt-1 text-sm text-slate-400">
-          Pick a use case to see what moves its result most.
-        </p>
-      </Card>
+      <div className="print:hidden">
+        <Card>
+          <Title />
+          <p className="mt-1 text-sm text-slate-400">
+            Pick a use case to see what moves its result most.
+          </p>
+        </Card>
+      </div>
     )
   }
 
@@ -50,7 +55,7 @@ export default function TornadoChart({ items, netValue }) {
       <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-3">
         <div>
           <Title />
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-slate-400 print:mt-0 print:text-xs">
             3-year net benefit if one input is 20% lower or higher.
             {isNarrow && ' Tap a row for its values.'}
           </p>
@@ -67,11 +72,11 @@ export default function TornadoChart({ items, netValue }) {
         </ul>
       </div>
 
-      <div className="mt-6 h-96">
+      <div className="mt-6 h-96 print:mt-1 print:h-auto">
         <ResponsiveContainer
-          width="100%"
-          height="100%"
-          onResize={(width) => setIsNarrow(width < 480)}
+          width={isPrinting ? PRINT_CHART_WIDTH : '100%'}
+          height={isPrinting ? 200 : '100%'}
+          onResize={(width) => setIsSmallScreen(width < 480)}
         >
           <BarChart
             data={rows}
@@ -95,7 +100,7 @@ export default function TornadoChart({ items, netValue }) {
             <YAxis
               type="category"
               dataKey="name"
-              width={104}
+              width={isPrinting ? 150 : 104}
               interval={0}
               tick={NAME_TEXT}
               tickLine={false}
@@ -109,6 +114,7 @@ export default function TornadoChart({ items, netValue }) {
               maxBarSize={24}
               radius={[0, 4, 4, 0]}
               label={!isNarrow && <EndValue showMoney={showMoney} />}
+              isAnimationActive={!isPrinting}
               animationDuration={400}
             />
             <Bar
@@ -118,6 +124,7 @@ export default function TornadoChart({ items, netValue }) {
               maxBarSize={24}
               radius={[0, 4, 4, 0]}
               label={!isNarrow && <EndValue showMoney={showMoney} isUpside />}
+              isAnimationActive={!isPrinting}
               animationDuration={400}
             />
             <ReferenceLine x={0} stroke="var(--color-slate-400)" />
@@ -152,7 +159,7 @@ export default function TornadoChart({ items, netValue }) {
 }
 
 function Title() {
-  return <h2 className="text-lg font-bold">What moves the result most</h2>
+  return <h2 className="text-lg font-bold print:text-sm">What moves the result most</h2>
 }
 
 // The value just past the end of a bar. Recharts fills in the position and size

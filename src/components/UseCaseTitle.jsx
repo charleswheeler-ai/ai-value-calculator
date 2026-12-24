@@ -68,7 +68,7 @@ export default function UseCaseTitle({ name, onRename, onDelete, canDelete }) {
               {name}
               <Icon
                 path={PENCIL}
-                className="ml-2 inline size-3.5 text-slate-400 transition-colors group-hover:text-white"
+                className="ml-2 inline print:hidden size-3.5 text-slate-400 transition-colors group-hover:text-white"
               />
             </button>
           )}
@@ -80,7 +80,7 @@ export default function UseCaseTitle({ name, onRename, onDelete, canDelete }) {
           title={canDelete ? 'Delete' : 'You need at least one use case'}
           disabled={!canDelete}
           onClick={() => setMode('delete')}
-          className="-m-1.5 shrink-0 rounded-lg p-2 text-slate-400 transition-colors enabled:hover:bg-white/5 enabled:hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+          className="-m-1.5 shrink-0 rounded-lg p-2 print:hidden text-slate-400 transition-colors enabled:hover:bg-white/5 enabled:hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Icon path={BIN} className="size-4" />
         </button>
@@ -91,7 +91,7 @@ export default function UseCaseTitle({ name, onRename, onDelete, canDelete }) {
           role="group"
           aria-label={`Delete ${name}?`}
           onKeyDown={(event) => event.key === 'Escape' && close(binButton)}
-          className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-negative/50 bg-negative/10 p-3"
+          className="mt-4 flex flex-wrap items-center justify-between gap-3 print:hidden rounded-lg border border-negative/50 bg-negative/10 p-3"
         >
           <p className="text-sm font-semibold">Delete this use case?</p>
           <div className="flex gap-2">

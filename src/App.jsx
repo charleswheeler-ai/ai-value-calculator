@@ -64,7 +64,7 @@ export default function App() {
           onTabChange={setActiveTab}
           onOpenSettings={() => setIsSettingsOpen(true)}
         />
-        <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
+        <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 print:max-w-none print:px-0 print:py-2">
           {activeTab === 'Assumptions' ? (
             <AssumptionsTab
               useCases={useCases}

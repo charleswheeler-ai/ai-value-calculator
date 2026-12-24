@@ -16,6 +16,13 @@
   --color-negative: #ef4444;
 }
 
+/* wide: means large screens, and paper */
+@custom-variant wide {
+  @media (width >= 64rem), print {
+    @slot;
+  }
+}
+
 @layer base {
   body {
     @apply bg-page font-sans text-white antialiased;
@@ -150,5 +157,41 @@
     .drawer::backdrop {
       transition: none;
     }
+  }
+}
+
+/* Printing, or saving as PDF: one A4 landscape page with dark text on white.
+   Changing the colours here changes them everywhere. "print:" classes do the sizes */
+@page {
+  size: A4 landscape;
+  margin: 10mm;
+}
+
+@media print {
+  :root {
+    --color-white: #0f172a; /* the main text, white on screen */
+    --color-slate-300: #334155;
+    --color-slate-400: #475569;
+    --color-slate-500: #94a3b8;
+
+    --color-page: #ffffff;
+    --color-card: #ffffff;
+    --color-line: #cbd5e1;
+    --color-field: #94a3b8;
+
+    --color-positive: #15803d;
+    --color-negative: #dc2626;
+  }
+
+  html {
+    color-scheme: light;
+    print-color-adjust: exact; /* or browsers leave out the coloured bars */
+    -webkit-print-color-adjust: exact;
+  }
+
+  .slider,
+  dialog,
+  .recharts-tooltip-wrapper {
+    display: none !important;
   }
 }

@@ -2,12 +2,12 @@ const TABS = ['Assumptions', 'Dashboard']
 
 export default function Header({ activeTab, onTabChange, onOpenSettings }) {
   return (
-    <header className="sticky top-0 z-10 border-b border-line bg-page">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-10 px-4 sm:h-16 sm:flex-nowrap sm:px-6">
-        <p className="py-3 text-lg font-bold tracking-tight">AI Value Calculator</p>
+    <header className="sticky top-0 z-10 border-b border-line bg-page print:static">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-10 px-4 sm:h-16 sm:flex-nowrap sm:px-6 print:h-auto print:px-0">
+        <p className="py-3 text-lg font-bold tracking-tight print:pt-0 print:pb-1 print:text-sm">AI Value Calculator</p>
 
         {/* On phones the tabs drop onto their own row below the name */}
-        <nav className="order-last flex w-full gap-6 sm:order-none sm:h-full sm:w-auto">
+        <nav className="order-last flex w-full gap-6 sm:order-none sm:h-full sm:w-auto print:hidden">
           {TABS.map((tab) => {
             const isActive = tab === activeTab
             return (
@@ -34,7 +34,7 @@ export default function Header({ activeTab, onTabChange, onOpenSettings }) {
           aria-label="Settings"
           aria-haspopup="dialog"
           title="Settings"
-          className="-mr-3 ml-auto rounded-lg p-3 text-slate-400 transition-colors hover:bg-card hover:text-white"
+          className="-mr-3 ml-auto rounded-lg p-3 text-slate-400 transition-colors hover:bg-card hover:text-white print:hidden"
         >
           <GearIcon />
         </button>

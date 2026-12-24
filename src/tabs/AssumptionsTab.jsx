@@ -49,7 +49,7 @@ export default function AssumptionsTab({ useCases, onChange, onAdd, onRename, on
           </h1>
           <p className="mt-1 text-slate-400">The inputs behind each AI use case. Example data only.</p>
         </div>
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-3 print:hidden">
           <button
             type="button"
             onClick={() => setIsPickerOpen(true)}
