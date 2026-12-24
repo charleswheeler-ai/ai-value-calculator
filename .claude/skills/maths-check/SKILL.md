@@ -1,0 +1,127 @@
+---
+name: maths-check
+description: Use whenever src/lib/calc.js or any financial formula changes, or when I ask to check the maths.
+---
+
+# Maths check
+
+Check the financial maths and report the results. **Never change anything.**
+
+- Do not edit, create or delete any file, including tests and this skill.
+- Do not change an expected number to make a check pass.
+- Do not commit or push.
+- If a check fails, report it, say where the problem probably is, and stop. Wait for the user to decide.
+
+Run every step, even if an earlier one fails. Explain in plain English: the user is a beginner.
+
+## 1. Run the tests
+
+Run `npm test`. Report pass or fail and how many tests passed. If any failed, name them.
+
+## 2. Re-check the golden test case by hand
+
+| Input | Value |
+|---|---|
+| People | 50 |
+| Hours saved per person per week | 3 |
+| Target adoption | 80% |
+| Year 1 ramp | 50% |
+| Loaded hourly cost | $60 |
+| Quality benefit per year | $20,000 |
+| Licence per person per month | $30 |
+| Other running costs per year | $5,000 |
+| Implementation | $40,000 |
+| Working weeks | 46 |
+
+Work it out yourself from the formulas in the Maths section of `CLAUDE.md`, before looking at what the code returns. Show the working for each step, so the user can repeat it in Excel:
+
+1. Adoption (Year 1, then Years 2 and 3)
+2. Hours saved
+3. Labour saving
+4. Benefit, including the quality benefit
+5. Running cost
+6. Net for Years 0 to 3
+7. 3-year ROI
+
+Expected:
+
+| Year 0 | Year 1 | Year 2 | Year 3 | 3-year ROI |
+|---|---|---|---|---|
+| -40,000 | 152,600 | 328,200 | 328,200 | 705.5% |
+
+Your working and the code (step 3) must both match. If `CLAUDE.md` now gives a different answer from this table, report that as a failure: either the formula or the expected number needs a decision from the user.
+
+## 3. Run the code on the golden case and the edge cases
+
+From the project root, run this in Bash. It only reads files.
+
+```bash
+node --input-type=module - <<'EOF'
+import { summarise } from './src/lib/calc.js'
+import { formatMoney, formatNumber, formatPayback, formatRoi } from './src/lib/format.js'
+
+const golden = {
+  people: 50, hoursSavedPerWeek: 3, targetAdoption: 0.8, year1Ramp: 0.5,
+  loadedHourlyCost: 60, qualityBenefitPerYear: 20000, licencePerUserPerMonth: 30,
+  otherRunningCostPerYear: 5000, implementationCost: 40000,
+}
+const cases = {
+  'golden': {},
+  'zero people': { people: 0 },
+  'zero adoption': { targetAdoption: 0 },
+  'zero implementation': { implementationCost: 0 },
+}
+const scenario = { hours: 1, adoption: 1, costs: 1 }
+
+for (const [name, change] of Object.entries(cases)) {
+  const r = summarise({ ...golden, ...change }, scenario, 46)
+  const numbers = [r.nets, r.cumulativeNets, r.benefits, r.runningCosts, r.hoursSaved,
+    r.totalBenefits, r.totalCosts, r.netValue].flat()
+  // ROI and payback may be null on purpose. Anything else must be a real number
+  const allReal = numbers.every(Number.isFinite) &&
+    [r.roi, r.paybackMonths].every((n) => n === null || Number.isFinite(n))
+  const screen = [formatMoney(r.netValue), formatRoi(r.roi), formatPayback(r),
+    formatNumber(r.hoursSaved[1]), ...r.cumulativeNets.map(formatMoney)]
+  const screenClean = !/NaN|Infinity|undefined|null/.test(screen.join(' '))
+  console.log(name)
+  console.log('  nets:', r.nets.map((n) => Math.round(n * 100) / 100).join(' / '))
+  console.log('  roi:', r.roi === null ? null : `${(r.roi * 100).toFixed(1)}%`)
+  console.log('  on screen:', screen.slice(0, 4).join(' | '))
+  console.log('  all real numbers:', allReal, ' screen clean:', screenClean)
+}
+EOF
+```
+
+Expected:
+
+| Case | Nets, Year 0 to 3 | ROI | Payback on screen |
+|---|---|---|---|
+| Golden | -40,000 / 152,600 / 328,200 / 328,200 | 705.5% | 4 months |
+| Zero people | -40,000 / 5,000 / 15,000 / 15,000 | -9.1% | > 3 yrs |
+| Zero adoption | -40,000 / -23,000 / -23,000 / -23,000 | -100.0% | n/a |
+| Zero implementation | 0 / 152,600 / 328,200 / 328,200 | 1172.5% | 1 month |
+
+For every case, "all real numbers" and "screen clean" must both be `true`. That means no divide-by-zero and no NaN on screen.
+
+These are not failures:
+
+- The screen rounds ROI to whole percentages, so 705.5% shows as 706%.
+- With zero people the quality benefit still counts, because the formula in `CLAUDE.md` doesn't depend on people.
+
+If the script can't run, for example because a function was renamed, report the check as failed and say why. Don't fix the code.
+
+## 4. Report
+
+After the working, finish with one short table and a one-line verdict:
+
+| Check | Expected | Actual | Pass/fail |
+|---|---|---|---|
+| Tests | All pass | | |
+| Golden nets, by hand | -40,000 / 152,600 / 328,200 / 328,200 | | |
+| Golden nets, code | -40,000 / 152,600 / 328,200 / 328,200 | | |
+| Golden 3-year ROI, by hand and code | 705.5% | | |
+| Zero people | -9.1%, no NaN | | |
+| Zero adoption | -100.0%, no NaN | | |
+| Zero implementation | 1172.5%, no NaN | | |
+
+Fill in "Actual" only with results from this run, never from memory. For an edge case to pass, its nets, ROI and payback must all match step 3.

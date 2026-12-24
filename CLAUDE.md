@@ -51,3 +51,4 @@ otherRunningCostPerYear ($), implementationCost ($, one-off)
 - Small steps. Explain changes in plain English. I'm a beginner.
 - Every function in calc.js has a test (Vitest) with numbers I can check in Excel.
 - Never invent extra features without asking.
+- Use the maths-check skill (.claude/skills/maths-check) whenever calc.js or any financial formula changes, or when I ask to check the maths. It only checks and reports.

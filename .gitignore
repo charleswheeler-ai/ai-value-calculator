@@ -30,5 +30,9 @@ Thumbs.db
 design-refs/
 
 # Impeccable design skill (third-party tool, kept on this computer only)
-.claude/
+.claude/skills/impeccable/
+.claude/agents/impeccable-*
 .impeccable/
+
+# Personal Claude Code settings
+.claude/settings.local.json
