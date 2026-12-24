@@ -14,6 +14,7 @@ import {
   rankUseCases,
   runningCost,
   runningTotals,
+  sensitivity,
   summarise,
   summarisePortfolio,
   threeYearRoi,
@@ -295,6 +296,57 @@ describe('npv', () => {
     const portfolio = summarisePortfolio(DEFAULT_USE_CASES).npv
     expect(Math.round(portfolio)).toBe(1423841)
     expect(portfolio).toBeCloseTo(each[0] + each[1] + each[2])
+  })
+})
+
+describe('sensitivity: one input at a time, 20% down and 20% up', () => {
+  const find = (rows, key) => rows.find((row) => row.key === key)
+  const rounded = ({ down, up }) => [Math.round(down), Math.round(up)]
+
+  test('main example (net 769,000), biggest swing first', () => {
+    // 3-year labour savings are 828,000, so hours +20% adds 165,600.
+    // Adoption moves the quality benefit too: 878,000 x 20% = 175,600.
+    const rows = sensitivity(example)
+    expect(rows.map((row) => [row.key, ...rounded(row), Math.round(row.swing)])).toEqual([
+      ['targetAdoption', 593400, 944600, 351200],
+      ['hoursSavedPerWeek', 603400, 934600, 331200],
+      ['loadedHourlyCost', 603400, 934600, 331200],
+      ['people', 614200, 923800, 309600],
+      ['licencePerUserPerMonth', 779800, 758200, 21600],
+      ['qualityBenefitPerYear', 759000, 779000, 20000],
+      ['implementationCost', 777000, 761000, 16000],
+      ['otherRunningCostPerYear', 772000, 766000, 6000],
+    ])
+  })
+
+  test('starts from the chosen scenario: Worst is 372,880 before flexing', () => {
+    const rows = sensitivity(example, worst)
+    expect(rounded(find(rows, 'hoursSavedPerWeek'))).toEqual([280144, 465616])
+    expect(rounded(find(rows, 'targetAdoption'))).toEqual([272144, 473616])
+  })
+
+  test('adoption stops at 100%: Best is 88%, and 88% x 1.2 would be 105.6%', () => {
+    expect(rounded(find(sensitivity(example, best), 'targetAdoption'))).toEqual([820268, 1206400])
+  })
+
+  test('uses the working weeks and the size of the change it is given', () => {
+    // At 40 weeks the net is 661,000 and labour savings are 720,000
+    expect(rounded(find(sensitivity(example, base, 40), 'hoursSavedPerWeek'))).toEqual([517000, 805000])
+    // 10% of 828,000 is 82,800
+    expect(rounded(find(sensitivity(example, base, 46, 0.1), 'hoursSavedPerWeek'))).toEqual([686200, 851800])
+  })
+
+  test.each(['people', 'targetAdoption', 'implementationCost'])('zero %s gives real numbers', (key) => {
+    const rows = sensitivity({ ...example, [key]: 0 })
+    expect(rows).toHaveLength(8)
+    expect(rows.flatMap(({ down, up, swing }) => [down, up, swing]).every(Number.isFinite)).toBe(true)
+    expect(find(rows, key).swing).toBe(0)
+  })
+
+  test('does not change the original use case', () => {
+    const copy = { ...example }
+    sensitivity(example, best)
+    expect(example).toEqual(copy)
   })
 })
 

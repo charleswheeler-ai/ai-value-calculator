@@ -44,12 +44,26 @@ Work it out yourself from the formulas in the Maths section of `CLAUDE.md`, befo
 6. Net for Years 0 to 3
 7. 3-year ROI
 8. NPV (in Excel: `=NPV(10%, Y1, Y2, Y3) + Y0`)
+9. Sensitivity: the 3-year net benefit with each input 20% lower, then 20% higher
 
 Expected:
 
 | Year 0 | Year 1 | Year 2 | Year 3 | 3-year ROI | NPV at 10% |
 |---|---|---|---|---|---|
 | -40,000 | 152,600 | 328,200 | 328,200 | 705.5% | 616,548 |
+
+Sensitivity (3-year net benefit is 769,000 before any change), in this order:
+
+| Input | 20% lower | 20% higher |
+|---|---|---|
+| Target adoption (moves the quality benefit too) | 593,400 | 944,600 |
+| Hours saved | 603,400 | 934,600 |
+| Hourly cost | 603,400 | 934,600 |
+| People | 614,200 | 923,800 |
+| Licence cost | 779,800 | 758,200 |
+| Quality benefit | 759,000 | 779,000 |
+| Implementation cost | 777,000 | 761,000 |
+| Other running costs | 772,000 | 766,000 |
 
 Your working and the code (step 3) must both match. If `CLAUDE.md` now gives a different answer from this table, report that as a failure: either the formula or the expected number needs a decision from the user.
 
@@ -59,7 +73,7 @@ From the project root, run this in Bash. It only reads files.
 
 ```bash
 node --input-type=module - <<'EOF'
-import { summarise } from './src/lib/calc.js'
+import { sensitivity, summarise } from './src/lib/calc.js'
 import { formatMoney, formatNumber, formatPayback, formatRoi } from './src/lib/format.js'
 
 const golden = {
@@ -79,6 +93,8 @@ for (const [name, change] of Object.entries(cases)) {
   const r = summarise({ ...golden, ...change }, scenario, 46, 0.1)
   const numbers = [r.nets, r.cumulativeNets, r.benefits, r.runningCosts, r.hoursSaved,
     r.totalBenefits, r.totalCosts, r.netValue, r.npv].flat()
+  const flexed = sensitivity({ ...golden, ...change }, scenario, 46)
+  numbers.push(...flexed.flatMap((row) => [row.down, row.up, row.swing]))
   // ROI and payback may be null on purpose. Anything else must be a real number
   const allReal = numbers.every(Number.isFinite) &&
     [r.roi, r.paybackMonths].every((n) => n === null || Number.isFinite(n))
@@ -91,6 +107,9 @@ for (const [name, change] of Object.entries(cases)) {
   console.log('  npv:', Math.round(r.npv))
   console.log('  on screen:', screen.slice(0, 5).join(' | '))
   console.log('  all real numbers:', allReal, ' screen clean:', screenClean)
+  if (name === 'golden') {
+    for (const row of flexed) console.log('  20%:', row.key, Math.round(row.down), '/', Math.round(row.up))
+  }
 }
 EOF
 ```
@@ -123,6 +142,7 @@ After the working, finish with one short table and a one-line verdict:
 | Golden nets, code | -40,000 / 152,600 / 328,200 / 328,200 | | |
 | Golden 3-year ROI, by hand and code | 705.5% | | |
 | Golden NPV at 10%, by hand and code | 616,548 | | |
+| Golden sensitivity, by hand and code | 8 rows match, in order | | |
 | Zero people | -100.0%, no NaN | | |
 | Zero adoption | -100.0%, no NaN | | |
 | Zero implementation | 1172.5%, no NaN | | |

@@ -51,6 +51,9 @@ otherRunningCostPerYear ($), implementationCost ($, one-off)
   worst: hours x0.7, adoption x0.8, costs x1.2
   base: x1.0
   best: hours x1.2, adoption x1.1 (cap 100%), costs x0.9
+- Sensitivity (tornado chart, one use case only): 3-year net benefit (sum of Y0-Y3 nets) with one input
+  20% lower, then 20% higher, others unchanged. Starts from the chosen scenario. Biggest swing first.
+  Target adoption moves the quality benefit too, and is capped at 100%.
 - Portfolio = sum of all use cases (payback, ROI and NPV recalculated on the totals).
 
 ## Rules

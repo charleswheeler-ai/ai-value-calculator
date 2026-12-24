@@ -2,8 +2,15 @@ import { useRef } from 'react'
 import KpiTile from '../components/KpiTile.jsx'
 import PillToggle from '../components/PillToggle.jsx'
 import RankedList from '../components/RankedList.jsx'
+import TornadoChart from '../components/TornadoChart.jsx'
 import ValueChart from '../components/ValueChart.jsx'
-import { DEFAULT_SCENARIOS, rankUseCases, summarise, summarisePortfolio } from '../lib/calc.js'
+import {
+  DEFAULT_SCENARIOS,
+  rankUseCases,
+  sensitivity,
+  summarise,
+  summarisePortfolio,
+} from '../lib/calc.js'
 import { formatMoney, formatNumber, formatPayback, formatRoi } from '../lib/format.js'
 import { getDetails } from '../lib/useCases.js'
 
@@ -80,6 +87,10 @@ export default function DashboardTab({
             onSelect={openFromList}
           />
         )}
+        <TornadoChart
+          items={selected && sensitivity(selected, multipliers, workingWeeks)}
+          netValue={summary.netValue}
+        />
       </div>
     </>
   )

@@ -145,6 +145,49 @@ export function summarisePortfolio(
   )
 }
 
+// ---------- Sensitivity ----------
+
+const FLEXED_INPUTS = [
+  'targetAdoption',
+  'hoursSavedPerWeek',
+  'loadedHourlyCost',
+  'people',
+  'licencePerUserPerMonth',
+  'qualityBenefitPerYear',
+  'implementationCost',
+  'otherRunningCostPerYear',
+]
+
+// A copy with one input multiplied, e.g. by 0.8 for 20% lower
+function flexInput(useCase, key, multiplier) {
+  // Adoption takes the quality benefit with it and stops at 100%, just like a scenario
+  if (key === 'targetAdoption') {
+    return applyScenario(useCase, { ...DEFAULT_SCENARIOS.base, adoption: multiplier })
+  }
+  return { ...useCase, [key]: useCase[key] * multiplier }
+}
+
+// Moves one input at a time down and up by "flex" (0.2 is 20%), leaving the others alone.
+// down and up are the 3-year net value each time. Biggest swing first; ties keep the order above.
+export function sensitivity(
+  useCase,
+  scenario = DEFAULT_SCENARIOS.base,
+  workingWeeks = WORKING_WEEKS,
+  flex = 0.2,
+) {
+  const adjusted = applyScenario(useCase, scenario)
+  const netValueWith = (key, multiplier) =>
+    summarise(flexInput(adjusted, key, multiplier), DEFAULT_SCENARIOS.base, workingWeeks).netValue
+
+  return FLEXED_INPUTS.map((key) => {
+    const down = netValueWith(key, 1 - flex)
+    const up = netValueWith(key, 1 + flex)
+    return { key, down, up, swing: Math.abs(up - down) }
+  }).sort((a, b) => Math.round(b.swing) - Math.round(a.swing)) // whole dollars, so ties stay ties
+}
+
+// ---------- Ranking ----------
+
 // Each use case with its results, highest 3-year net value first
 export function rankUseCases(
   useCases,
