@@ -1,4 +1,4 @@
-import { DEFAULT_SCENARIOS, WORKING_WEEKS } from './calc.js'
+import { DEFAULT_SCENARIOS, DISCOUNT_RATE, WORKING_WEEKS } from './calc.js'
 
 // The use cases and their starting values. All numbers are fictional.
 // Percentages are fractions, so 80% is 0.8 (this is what calc.js expects).
@@ -109,6 +109,7 @@ export const DEFAULT_SETTINGS = {
   worst: DEFAULT_SCENARIOS.worst,
   best: DEFAULT_SCENARIOS.best,
   time: { workingWeeks: WORKING_WEEKS },
+  discounting: { discountRate: DISCOUNT_RATE },
 }
 
 const MULTIPLIER = { unit: '×', sliderMax: 2, step: 0.05, max: 5 }
@@ -127,6 +128,14 @@ export const SETTINGS_GROUPS = [
     color: 'var(--color-slate-300)',
     fields: [
       { key: 'workingWeeks', label: 'Working weeks per year', unit: 'weeks', sliderMax: 52, step: 1, max: 52, whole: true },
+    ],
+  },
+  {
+    key: 'discounting',
+    title: 'Discounting',
+    color: 'var(--color-slate-300)',
+    fields: [
+      { key: 'discountRate', label: 'Discount rate', unit: '%', sliderMax: 25, step: 0.5, max: 25, percent: true },
     ],
   },
 ]

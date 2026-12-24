@@ -32,6 +32,7 @@ Run `npm test`. Report pass or fail and how many tests passed. If any failed, na
 | Other running costs per year | $5,000 |
 | Implementation | $40,000 |
 | Working weeks | 46 |
+| Discount rate | 10% |
 
 Work it out yourself from the formulas in the Maths section of `CLAUDE.md`, before looking at what the code returns. Show the working for each step, so the user can repeat it in Excel:
 
@@ -42,12 +43,13 @@ Work it out yourself from the formulas in the Maths section of `CLAUDE.md`, befo
 5. Running cost
 6. Net for Years 0 to 3
 7. 3-year ROI
+8. NPV (in Excel: `=NPV(10%, Y1, Y2, Y3) + Y0`)
 
 Expected:
 
-| Year 0 | Year 1 | Year 2 | Year 3 | 3-year ROI |
-|---|---|---|---|---|
-| -40,000 | 152,600 | 328,200 | 328,200 | 705.5% |
+| Year 0 | Year 1 | Year 2 | Year 3 | 3-year ROI | NPV at 10% |
+|---|---|---|---|---|---|
+| -40,000 | 152,600 | 328,200 | 328,200 | 705.5% | 616,548 |
 
 Your working and the code (step 3) must both match. If `CLAUDE.md` now gives a different answer from this table, report that as a failure: either the formula or the expected number needs a decision from the user.
 
@@ -74,19 +76,20 @@ const cases = {
 const scenario = { hours: 1, adoption: 1, costs: 1 }
 
 for (const [name, change] of Object.entries(cases)) {
-  const r = summarise({ ...golden, ...change }, scenario, 46)
+  const r = summarise({ ...golden, ...change }, scenario, 46, 0.1)
   const numbers = [r.nets, r.cumulativeNets, r.benefits, r.runningCosts, r.hoursSaved,
-    r.totalBenefits, r.totalCosts, r.netValue].flat()
+    r.totalBenefits, r.totalCosts, r.netValue, r.npv].flat()
   // ROI and payback may be null on purpose. Anything else must be a real number
   const allReal = numbers.every(Number.isFinite) &&
     [r.roi, r.paybackMonths].every((n) => n === null || Number.isFinite(n))
   const screen = [formatMoney(r.netValue), formatRoi(r.roi), formatPayback(r),
-    formatNumber(r.hoursSaved[1]), ...r.cumulativeNets.map(formatMoney)]
+    formatNumber(r.hoursSaved[1]), formatMoney(r.npv), ...r.cumulativeNets.map(formatMoney)]
   const screenClean = !/NaN|Infinity|undefined|null/.test(screen.join(' '))
   console.log(name)
   console.log('  nets:', r.nets.map((n) => Math.round(n * 100) / 100).join(' / '))
   console.log('  roi:', r.roi === null ? null : `${(r.roi * 100).toFixed(1)}%`)
-  console.log('  on screen:', screen.slice(0, 4).join(' | '))
+  console.log('  npv:', Math.round(r.npv))
+  console.log('  on screen:', screen.slice(0, 5).join(' | '))
   console.log('  all real numbers:', allReal, ' screen clean:', screenClean)
 }
 EOF
@@ -94,12 +97,12 @@ EOF
 
 Expected:
 
-| Case | Nets, Year 0 to 3 | ROI | Payback on screen |
-|---|---|---|---|
-| Golden | -40,000 / 152,600 / 328,200 / 328,200 | 705.5% | 4 months |
-| Zero people | -40,000 / -5,000 / -5,000 / -5,000 | -100.0% | n/a |
-| Zero adoption | -40,000 / -23,000 / -23,000 / -23,000 | -100.0% | n/a |
-| Zero implementation | 0 / 152,600 / 328,200 / 328,200 | 1172.5% | 1 month |
+| Case | Nets, Year 0 to 3 | ROI | NPV | Payback on screen |
+|---|---|---|---|---|
+| Golden | -40,000 / 152,600 / 328,200 / 328,200 | 705.5% | 616,548 | 4 months |
+| Zero people | -40,000 / -5,000 / -5,000 / -5,000 | -100.0% | -52,434 | n/a |
+| Zero adoption | -40,000 / -23,000 / -23,000 / -23,000 | -100.0% | -97,198 | n/a |
+| Zero implementation | 0 / 152,600 / 328,200 / 328,200 | 1172.5% | 656,548 | 1 month |
 
 For every case, "all real numbers" and "screen clean" must both be `true`. That means no divide-by-zero and no NaN on screen.
 
@@ -119,8 +122,9 @@ After the working, finish with one short table and a one-line verdict:
 | Golden nets, by hand | -40,000 / 152,600 / 328,200 / 328,200 | | |
 | Golden nets, code | -40,000 / 152,600 / 328,200 / 328,200 | | |
 | Golden 3-year ROI, by hand and code | 705.5% | | |
+| Golden NPV at 10%, by hand and code | 616,548 | | |
 | Zero people | -100.0%, no NaN | | |
 | Zero adoption | -100.0%, no NaN | | |
 | Zero implementation | 1172.5%, no NaN | | |
 
-Fill in "Actual" only with results from this run, never from memory. For an edge case to pass, its nets, ROI and payback must all match step 3.
+Fill in "Actual" only with results from this run, never from memory. For an edge case to pass, its nets, ROI, NPV and payback must all match step 3.

@@ -20,9 +20,9 @@ A dark, interactive dashboard that shows the business case for AI use cases: wha
 
 - **Assumptions:** adjust people, hours saved, adoption, benefits and costs for each use case. It starts with three examples: FP&A and reporting, claims triage, and contact centre agent assist.
 - **Your own use cases:** add, rename or delete them, from one up to eight.
-- **Dashboard:** see 3-year net benefit, ROI, payback and hours saved, for the whole portfolio or one use case.
+- **Dashboard:** see NPV, 3-year net benefit, ROI, payback and hours saved, for the whole portfolio or one use case.
 - **Scenarios:** switch between Worst, Base and Best.
-- **Settings:** edit the scenario multipliers and working weeks per year.
+- **Settings:** edit the scenario multipliers, working weeks per year and discount rate.
 
 Your numbers are saved only in your own browser. There is no backend.
 

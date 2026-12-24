@@ -115,6 +115,25 @@ describe('settings', () => {
       worst: { hours: 0.7, adoption: 0.8, costs: 1.2 },
       best: { hours: 1.2, adoption: 1.1, costs: 0.9 },
       time: { workingWeeks: 46 },
+      discounting: { discountRate: 0.1 },
+    })
+  })
+
+  test('the discount rate is saved, and must be between 0% and 25%', () => {
+    const load = (discountRate) => {
+      const storage = fakeStorage()
+      saveSettings({ ...DEFAULT_SETTINGS, discounting: { discountRate } }, storage)
+      return loadSettings(storage).discounting.discountRate
+    }
+    expect([0, 0.08, 0.25].map(load)).toEqual([0, 0.08, 0.25])
+    expect([-0.01, 0.26, 'x'].map(load)).toEqual([0.1, 0.1, 0.1])
+  })
+
+  test('settings saved before the discount rate existed still load, with 10%', () => {
+    const old = { worst: { hours: 0.5, adoption: 0.8, costs: 1.2 }, best: DEFAULT_SETTINGS.best, time: { workingWeeks: 40 } }
+    expect(loadSettings(fakeStorage(JSON.stringify(old)))).toEqual({
+      ...old,
+      discounting: { discountRate: 0.1 },
     })
   })
 

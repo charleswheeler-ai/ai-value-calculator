@@ -31,13 +31,16 @@ export default function DashboardTab({
   // Worst and Best can be edited in Settings. Base is fixed
   const multipliers = scenario === 'base' ? DEFAULT_SCENARIOS.base : settings[scenario]
   const { workingWeeks } = settings.time
+  const { discountRate } = settings.discounting
 
   // undefined when the view is the whole portfolio
   const selected = useCases.find((useCase) => useCase.id === view)
   const summary = selected
-    ? summarise(selected, multipliers, workingWeeks)
-    : summarisePortfolio(useCases, multipliers, workingWeeks)
-  const resultColor = summary.netValue < 0 ? 'text-negative' : 'text-positive'
+    ? summarise(selected, multipliers, workingWeeks, discountRate)
+    : summarisePortfolio(useCases, multipliers, workingWeeks, discountRate)
+  const colorOf = (value) => (value < 0 ? 'text-negative' : 'text-positive')
+  const resultColor = colorOf(summary.netValue)
+  const ratePercent = Number((discountRate * 100).toFixed(2))
 
   function openFromList(id) {
     onViewChange(id)
@@ -60,7 +63,9 @@ export default function DashboardTab({
         {selected ? selected.name : 'All use cases'}
       </h2>
 
-      <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-6 xl:grid-cols-4">
+      {/* Below "xl" the tiles sit in pairs, with NPV across the top */}
+      <div className="mt-4 grid grid-cols-2 gap-3 *:first:col-span-2 sm:gap-6 xl:grid-cols-5 xl:*:first:col-span-1">
+        <KpiTile label={`NPV at ${ratePercent}%`} value={formatMoney(summary.npv)} color={colorOf(summary.npv)} />
         <KpiTile label="3-year net benefit" value={formatMoney(summary.netValue)} color={resultColor} />
         <KpiTile label="3-year ROI" value={formatRoi(summary.roi)} color={resultColor} />
         <KpiTile label="Payback" value={formatPayback(summary)} />
@@ -71,7 +76,7 @@ export default function DashboardTab({
         <ValueChart summary={summary} />
         {!selected && (
           <RankedList
-            ranked={rankUseCases(useCases, multipliers, workingWeeks)}
+            ranked={rankUseCases(useCases, multipliers, workingWeeks, discountRate)}
             onSelect={openFromList}
           />
         )}

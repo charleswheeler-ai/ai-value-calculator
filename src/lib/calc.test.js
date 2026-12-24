@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import {
   DEFAULT_SCENARIOS,
+  DISCOUNT_RATE,
   WORKING_WEEKS,
   adoption,
   applyScenario,
@@ -8,6 +9,7 @@ import {
   hoursSaved,
   labourSaving,
   net,
+  npv,
   paybackMonths,
   rankUseCases,
   runningCost,
@@ -261,6 +263,38 @@ describe('portfolio totals with 1, 3 and 4 use cases (Base)', () => {
     expect(result.roi).toBeCloseTo(roi, 3)
     expect(result.paybackMonths).toBe(payback)
     expect(rankUseCases(useCases)).toHaveLength(count)
+  })
+})
+
+describe('npv', () => {
+  // In Excel: =NPV(10%, 152600, 328200, 328200) - 40000
+  const nets = [-40000, 152600, 328200, 328200]
+
+  test.each([
+    [0, 769000], // no discounting, so the same as the net benefit
+    [0.08, 643211],
+    [0.1, 616548],
+  ])('at a rate of %d it is %i', (rate, expected) => {
+    expect(Math.round(npv(rate, nets))).toBe(expected)
+  })
+
+  test('the default rate is 10%, and the main example has these nets', () => {
+    expect(DISCOUNT_RATE).toBe(0.1)
+    expect(Math.round(summarise(example).npv)).toBe(616548)
+  })
+
+  test('a different rate reaches one use case, the portfolio and the ranked list', () => {
+    expect(Math.round(summarise(example, base, 46, 0.08).npv)).toBe(643211)
+    expect(Math.round(summarisePortfolio([example], base, 46, 0.08).npv)).toBe(643211)
+    expect(Math.round(rankUseCases([example], base, 46, 0.08)[0].npv)).toBe(643211)
+  })
+
+  test('the default use cases, and a portfolio that equals their sum', () => {
+    const each = DEFAULT_USE_CASES.map((useCase) => summarise(useCase).npv)
+    expect(each.map(Math.round)).toEqual([475387, 493726, 454729])
+    const portfolio = summarisePortfolio(DEFAULT_USE_CASES).npv
+    expect(Math.round(portfolio)).toBe(1423841)
+    expect(portfolio).toBeCloseTo(each[0] + each[1] + each[2])
   })
 })
 

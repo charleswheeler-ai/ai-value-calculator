@@ -45,11 +45,13 @@ otherRunningCostPerYear ($), implementationCost ($, one-off)
 - 3-yr ROI = (sum benefits Y1-3 - sum costs incl. implementation) / sum costs
 - Payback (months) = first month where cumulative net >= 0 (monthly = yearly/12).
   If never within 36 months, show "> 3 yrs". If there is no benefit at all, show "n/a".
+- NPV = net(0) + net(1)/(1+rate) + net(2)/(1+rate)^2 + net(3)/(1+rate)^3. Year 0 is not discounted.
+  DISCOUNT_RATE = 10% (default, editable in Settings, 0-25%). Excel: =NPV(rate, Y1, Y2, Y3) + Y0
 - Scenarios (multipliers, editable in Settings):
   worst: hours x0.7, adoption x0.8, costs x1.2
   base: x1.0
   best: hours x1.2, adoption x1.1 (cap 100%), costs x0.9
-- Portfolio = sum of all use cases (payback and ROI recalculated on the totals).
+- Portfolio = sum of all use cases (payback, ROI and NPV recalculated on the totals).
 
 ## Rules
 - Small steps. Explain changes in plain English. I'm a beginner.

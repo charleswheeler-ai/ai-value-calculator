@@ -1,8 +1,9 @@
 // All the maths for the app. Pure functions only: numbers in, numbers out.
 // Percentages are fractions, so 80% is 0.8 (the same as Excel).
 
-// The default. It can be changed in Settings, so the functions below accept a different number
+// The defaults. They can be changed in Settings, so the functions below accept different numbers
 export const WORKING_WEEKS = 46
+export const DISCOUNT_RATE = 0.1
 
 export const DEFAULT_SCENARIOS = {
   worst: { hours: 0.7, adoption: 0.8, costs: 1.2 },
@@ -90,8 +91,14 @@ export function runningTotals(numbers) {
   return numbers.map((_, i) => sum(numbers.slice(0, i + 1)))
 }
 
-// Turns yearly figures into totals, ROI and payback
-function buildSummary(implementationCost, benefits, runningCosts, hours) {
+// Net present value: later years count for less. nets is [Year 0, Year 1, Year 2, Year 3].
+// Year 0 is not discounted, so this matches Excel's =NPV(rate, Y1, Y2, Y3) + Y0
+export function npv(rate, nets) {
+  return sum(nets.map((amount, year) => amount / (1 + rate) ** year))
+}
+
+// Turns yearly figures into totals, ROI, payback and NPV
+function buildSummary(implementationCost, benefits, runningCosts, hours, discountRate) {
   const nets = benefits.map((b, i) => b - runningCosts[i])
   const totalBenefits = sum(benefits)
   const totalCosts = sum(runningCosts) + implementationCost
@@ -107,6 +114,7 @@ function buildSummary(implementationCost, benefits, runningCosts, hours) {
     netValue: totalBenefits - totalCosts,
     roi: threeYearRoi(totalBenefits, totalCosts),
     paybackMonths: paybackMonths(implementationCost, nets),
+    npv: npv(discountRate, [-implementationCost, ...nets]),
   }
 }
 
@@ -114,15 +122,17 @@ export function summarise(
   useCase,
   scenario = DEFAULT_SCENARIOS.base,
   workingWeeks = WORKING_WEEKS,
+  discountRate = DISCOUNT_RATE,
 ) {
-  return summarisePortfolio([useCase], scenario, workingWeeks)
+  return summarisePortfolio([useCase], scenario, workingWeeks, discountRate)
 }
 
-// Adds up all the use cases first, then works out ROI and payback on the totals
+// Adds up all the use cases first, then works out ROI, payback and NPV on the totals
 export function summarisePortfolio(
   useCases,
   scenario = DEFAULT_SCENARIOS.base,
   workingWeeks = WORKING_WEEKS,
+  discountRate = DISCOUNT_RATE,
 ) {
   const adjusted = useCases.map((useCase) => applyScenario(useCase, scenario))
   const years = [1, 2, 3]
@@ -131,6 +141,7 @@ export function summarisePortfolio(
     years.map((year) => sum(adjusted.map((useCase) => benefit(useCase, year, workingWeeks)))),
     years.map(() => sum(adjusted.map((useCase) => runningCost(useCase)))),
     years.map((year) => sum(adjusted.map((useCase) => hoursSaved(useCase, year, workingWeeks)))),
+    discountRate,
   )
 }
 
@@ -139,12 +150,13 @@ export function rankUseCases(
   useCases,
   scenario = DEFAULT_SCENARIOS.base,
   workingWeeks = WORKING_WEEKS,
+  discountRate = DISCOUNT_RATE,
 ) {
   return useCases
     .map((useCase) => ({
       id: useCase.id,
       name: useCase.name,
-      ...summarise(useCase, scenario, workingWeeks),
+      ...summarise(useCase, scenario, workingWeeks, discountRate),
     }))
     .sort((a, b) => b.netValue - a.netValue)
 }
